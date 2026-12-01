@@ -90,12 +90,21 @@ def run_multicity_step() -> None:
     update_readme_multicity()
 
 
+def run_web_step() -> None:
+    from .web_layers import export_web
+
+    export_web()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Réplica pipeline (research prototype).")
-    parser.add_argument("step", choices=[*STEPS, "all", "multicity"])
+    parser.add_argument("step", choices=[*STEPS, "all", "multicity", "web"])
     parser.add_argument("--city", default="pereira", choices=sorted(load_config()["cities"]))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    if args.step == "web":
+        run_web_step()
+        return
     if args.step == "multicity":
         run_multicity_step()
         return

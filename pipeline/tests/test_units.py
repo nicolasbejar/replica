@@ -188,3 +188,27 @@ def test_clean_json_values() -> None:
     assert _clean(np.float32(1.234567)) == 1.2346
     assert _clean(np.bool_(True)) is True
     assert _clean(np.int64(3)) == 3
+
+
+# ----------------------------------------------------------------- web layers
+
+
+def test_diverging_rgba_endpoints_and_nan() -> None:
+    from replica_pipeline.web_layers import PUOR, diverging_rgba
+
+    out = diverging_rgba(np.array([[-10.0, 0.0, 10.0, np.nan]]), clip=4.0)
+    assert tuple(out[0, 0, :3]) == tuple(int(PUOR[0][i : i + 2], 16) for i in (1, 3, 5))
+    assert tuple(out[0, 2, :3]) == tuple(int(PUOR[-1][i : i + 2], 16) for i in (1, 3, 5))
+    assert tuple(out[0, 1, :3]) == (0xF7, 0xF7, 0xF7)  # zero change is the neutral midpoint
+    assert list(out[0, :, 3]) == [255, 255, 255, 0]
+
+
+def test_stretch_rgb_uses_one_scale_for_before_and_after() -> None:
+    from replica_pipeline.web_layers import stretch_rgb
+
+    before = np.full((2, 2, 3), 100.0)
+    after = np.full((2, 2, 3), 300.0)
+    after[0, 0] = np.nan
+    b, a = stretch_rgb([before, after])
+    assert (b[..., :3] < a[1, 1, :3]).all()  # brighter scene stays brighter: no per-image normalisation
+    assert a[0, 0, 3] == 0 and b[0, 0, 3] == 255

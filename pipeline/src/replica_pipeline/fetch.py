@@ -81,8 +81,10 @@ def _extract(zip_path: Path, out_dir: Path) -> None:
 def fetch_shakemap() -> None:
     cfg = load_config()["event"]["shakemap"]
     out = get_paths().raw / "usgs"
-    for name in ("grid.xml", "uncertainty.xml"):
+    for name in ("grid.xml", "uncertainty.xml", "cont_mmi.json"):
         download(f"{cfg['base_url']}/{name}", out / name)
+    event_id = load_config()["event"]["usgs_id"]
+    download(f"https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson", out / "event.json")
 
 
 def fetch_cems() -> None:
