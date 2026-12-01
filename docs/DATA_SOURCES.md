@@ -91,10 +91,21 @@ STAC search 2026-06-10 to 2026-09-10 at each city centre:
   - Buenaventura: no post-event scene below 20% through 2026-09-30.
 - License: Copernicus Sentinel data, free and open. Credit: "Contains modified Copernicus
   Sentinel data 2026, processed via Microsoft Planetary Computer."
+- **Used in the pipeline: `sentinel-1-rtc`** (radiometrically terrain-corrected, geocoded,
+  EPSG:32618), collection license **CC-BY-4.0**, not `sentinel-1-grd` (not geocoded on the
+  Planetary Computer). Verified on 2026-12-01: both relative orbits (48 ascending, 142 descending)
+  cover all five cities, with post-event acquisitions from 2026-08-13 (orbit 48) and 2026-08-14
+  (orbit 142). Some items tag the VH asset with roles `["data", "overview"]`; the pipeline
+  normalises this so both polarisations load. The exact scene ids used are written to
+  `data/interim/<city>_sar_provenance.json` and to the exported `metrics.json`.
 
 ## 5. Building footprints — VERIFIED (license)
 
-Overture Maps Buildings theme. License for theme: **ODbL** (Overture attribution page;
+Overture Maps Buildings theme, release **2026-10-21.0** (pinned). Only the two most recent
+releases are still hosted (2026-10-21.0 and 2026-11-18.0); the pre-event release that Copernicus
+used (22/07/2026) is no longer available, so a few buildings demolished after the earthquake may
+be missing. Cross-check: 18,695 Overture buildings in the Pereira analysed area vs. 17,194 in the
+Zenodo dataset (built from an earlier release). License for theme: **ODbL** (Overture attribution page;
 includes OpenStreetMap, Microsoft Global ML Building Footprints (ODbL) and Google Open
 Buildings (CC BY 4.0)). Chosen because both Copernicus (AOI 04, 05) and Microsoft AI for Good
 use Overture footprints. Per-cell aggregates we publish that derive from it are treated as
@@ -109,7 +120,10 @@ an ODbL derivative database (attribution + share-alike).
   geoportal.dane.gov.co). **Automated download is not possible from this environment:**
   `portalgis.dane.gov.co` resets the TLS connection, and geoportal.dane.gov.co's web firewall
   returns "Web Page Blocked" to a headless browser. We do not try to circumvent this.
-  Status: **BLOCKED, decision pending**.
+  **Decision (2026-12-01): use the census-block attributes published in the Zenodo package of
+  Mestre Carrillo et al. (section 7)**, recomputing the Service Deprivation Index from the raw
+  CNPV 2018 counts. Limitation: coverage is restricted to the Copernicus AOIs. A manual download
+  of the DANE package can replace this later without changing the cell table schema.
 - License for DANE block data: **UNVERIFIED**.
 
 ## 7. Prior work (cite; not used as labels)

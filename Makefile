@@ -1,0 +1,45 @@
+# Réplica — research prototype, not for operational use.
+# `make pereira` reproduces Milestone 1 from public sources (downloads ~150 MB, a few minutes).
+
+CITY ?= pereira
+UV := cd pipeline && uv run
+
+.PHONY: help setup fetch run pereira test lint format typecheck check clean-interim
+
+help:
+	@echo "setup      install the pipeline environment (uv)"
+	@echo "fetch      download raw public data for CITY=$(CITY) into data/raw (git-ignored)"
+	@echo "run        full pipeline for CITY=$(CITY): fetch, cells, sar, optical, evaluate, export, report"
+	@echo "pereira    run for Pereira (Milestone 1)"
+	@echo "check      lint + typecheck + tests"
+
+setup:
+	cd pipeline && uv sync --locked
+
+fetch:
+	$(UV) replica fetch --city $(CITY)
+
+run:
+	$(UV) replica all --city $(CITY)
+
+pereira:
+	$(MAKE) run CITY=pereira
+
+test:
+	$(UV) pytest -q
+
+lint:
+	$(UV) ruff check .
+	$(UV) ruff format --check .
+
+format:
+	$(UV) ruff format .
+	$(UV) ruff check --fix .
+
+typecheck:
+	$(UV) mypy src
+
+check: lint typecheck test
+
+clean-interim:
+	rm -rf data/interim

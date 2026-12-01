@@ -104,7 +104,10 @@ def build_cells(city: str) -> gpd.GeoDataFrame:
 
     log.info(
         "%s: %d cells, %d labelled, %d positive (any), %d positive (confirmed)",
-        city, len(cells), int(cells["labelled"].sum()),
-        int(cells.loc[cells["labelled"], "y_any"].sum()), int(cells.loc[cells["labelled"], "y_confirmed"].sum()),
+        city,
+        len(cells),
+        int(cells["labelled"].sum()),
+        int(cells.loc[cells["labelled"], "y_any"].sum()),
+        int(cells.loc[cells["labelled"], "y_confirmed"].sum()),
     )
     return gpd.GeoDataFrame(cells.reset_index(), geometry="geometry", crs="EPSG:4326")

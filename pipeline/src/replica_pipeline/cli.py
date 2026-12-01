@@ -61,6 +61,12 @@ def step_export(city: str) -> None:
     export_city(city)
 
 
+def step_report(city: str) -> None:
+    from .report import update_readme
+
+    update_readme(city)
+
+
 STEPS = {
     "fetch": step_fetch,
     "cells": step_cells,
@@ -68,6 +74,7 @@ STEPS = {
     "optical": step_optical,
     "evaluate": step_evaluate,
     "export": step_export,
+    "report": step_report,
 }
 
 

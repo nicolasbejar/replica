@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Pipeline (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      - name: Install Python 3.11 and dependencies
+        run: |
+          uv python install 3.11
+          uv sync --locked
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy src
+      - name: Pytest
+        # Data-dependent integration tests skip automatically when data/ is absent.
+        run: uv run pytest -q
+
+  outputs:
+    name: Published outputs are well-formed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON and disclaimer
+        run: |
+          set -e
+          for f in $(find web/public/data -name '*.json' -o -name '*.geojson'); do
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d); assert 'Not for operational use' in s, sys.argv[1]" "$f"
+            echo "ok $f"
+          done

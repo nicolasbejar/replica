@@ -21,9 +21,7 @@ def cell_polygon(cell: str) -> Polygon:
 
 
 def cells_gdf(cells: list[str]) -> gpd.GeoDataFrame:
-    return gpd.GeoDataFrame(
-        {"h3": cells}, geometry=[cell_polygon(c) for c in cells], crs="EPSG:4326"
-    )
+    return gpd.GeoDataFrame({"h3": cells}, geometry=[cell_polygon(c) for c in cells], crs="EPSG:4326")
 
 
 def cover(area: BaseGeometry, res: int, metric_crs: str) -> gpd.GeoDataFrame:

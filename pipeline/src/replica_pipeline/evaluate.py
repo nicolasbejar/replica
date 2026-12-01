@@ -126,14 +126,18 @@ def evaluate_city(city: str) -> dict[str, Any]:
             res["models"][name] = {"features": [col], **_score(y, s, groups, seed, with_brier=False)}
 
         # Paired comparisons on identical bootstrap resamples.
-        comparisons = {"sar_vs_placebo": ("sar", "control_sar_placebo"), "change_vs_shaking": ("change", "shaking"),
-                       "combined_vs_shaking": ("shaking+exposure+change", "shaking")}
+        comparisons = {
+            "sar_vs_placebo": ("sar", "control_sar_placebo"),
+            "change_vs_shaking": ("change", "shaking"),
+            "combined_vs_shaking": ("shaking+exposure+change", "shaking"),
+        }
         res["paired_auc_differences"] = {}
         for cname, (a, b) in comparisons.items():
             ca, cb = f"p_{a}__{label}", f"p_{b}__{label}"
             if ca in oof_table and cb in oof_table:
                 res["paired_auc_differences"][cname] = paired_block_bootstrap_diff(
-                    y, oof_table[ca].to_numpy(), oof_table[cb].to_numpy(), groups, AUC, seed=seed)
+                    y, oof_table[ca].to_numpy(), oof_table[cb].to_numpy(), groups, AUC, seed=seed
+                )
                 log.info("  paired %s: %s", cname, res["paired_auc_differences"][cname])
 
         # Microsoft AI for Good baseline, only on cells fully inside its assessed area.

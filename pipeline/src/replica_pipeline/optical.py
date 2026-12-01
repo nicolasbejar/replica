@@ -52,15 +52,25 @@ def optical_features(city: str) -> pd.DataFrame:
     catalog = pystac_client.Client.open(cfg["microsoft"]["stac_api"], modifier=pc.sign_inplace)
 
     def search(start: str, end: str) -> list:
-        return list(catalog.search(
-            collections=[s2["collection"]], bbox=bbox, datetime=f"{start}/{end}",
-            query={"eo:cloud_cover": {"lt": s2["max_scene_cloud"]}},
-        ).items())
+        return list(
+            catalog.search(
+                collections=[s2["collection"]],
+                bbox=bbox,
+                datetime=f"{start}/{end}",
+                query={"eo:cloud_cover": {"lt": s2["max_scene_cloud"]}},
+            ).items()
+        )
 
-    pre = [i for i in search(str((event - timedelta(days=s2["pre_window_days"])).date()), str(event.date()))
-           if i.datetime < event]
-    post = [i for i in search(str(event.date()), str((event + timedelta(days=s2["post_window_days"])).date()))
-            if i.datetime > event]
+    pre = [
+        i
+        for i in search(str((event - timedelta(days=s2["pre_window_days"])).date()), str(event.date()))
+        if i.datetime < event
+    ]
+    post = [
+        i
+        for i in search(str(event.date()), str((event + timedelta(days=s2["post_window_days"])).date()))
+        if i.datetime > event
+    ]
     prov = {"pre": sorted(i.id for i in pre), "post": sorted(i.id for i in post)}
     (get_paths().interim / f"{city}_optical_provenance.json").write_text(json.dumps(prov, indent=2))
     log.info("%s: %d pre and %d post Sentinel-2 scenes", city, len(pre), len(post))
@@ -70,8 +80,14 @@ def optical_features(city: str) -> pd.DataFrame:
 
     def load(items: list) -> xr.Dataset:
         return odc.stac.load(
-            items, bands=[*BANDS, "SCL"], bbox=bbox, crs=crs, resolution=s2["resolution_m"],
-            groupby="solar_day", chunks={}, resampling={"SCL": "nearest", "*": "bilinear"},
+            items,
+            bands=[*BANDS, "SCL"],
+            bbox=bbox,
+            crs=crs,
+            resolution=s2["resolution_m"],
+            groupby="solar_day",
+            chunks={},
+            resampling={"SCL": "nearest", "*": "bilinear"},
         ).compute()
 
     pre_c, pre_clear = clear_composite(load(pre), s2["clear_scl"])
@@ -95,10 +111,12 @@ def optical_features(city: str) -> pd.DataFrame:
     df["clear_pre"] = (pre_clear.values > 0).ravel()
     df["clear_post"] = (post_clear.values > 0).ravel()
     g = df.groupby("h3")
-    out = pd.DataFrame({
-        "s2_clear_frac_pre": g["clear_pre"].mean(),
-        "s2_clear_frac_post": g["clear_post"].mean(),
-    })
+    out = pd.DataFrame(
+        {
+            "s2_clear_frac_pre": g["clear_pre"].mean(),
+            "s2_clear_frac_post": g["clear_post"].mean(),
+        }
+    )
     valid = df[df["clear_pre"] & df["clear_post"]]
     gv = valid.groupby("h3")
     for k in ("ndvi", "ndbi", "bright"):

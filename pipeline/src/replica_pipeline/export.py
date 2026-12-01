@@ -21,25 +21,50 @@ DISCLAIMER = "Research prototype. Not for operational use."
 ATTRIBUTION = [
     "Copernicus Emergency Management Service (© 2026 European Union), EMSR916.",
     "U.S. Geological Survey, ShakeMap us6000tjl2 (version 11).",
-    "Microsoft AI for Good Lab, Predicted Building Damage: Colombia Earthquake 2026, via Microsoft Planetary Computer (CC BY 4.0).",
-    "Contains modified Copernicus Sentinel data 2026; Sentinel-1 RTC and Sentinel-2 L2A via Microsoft Planetary Computer.",
+    "Microsoft AI for Good Lab, Predicted Building Damage: Colombia Earthquake 2026, "
+    "via Microsoft Planetary Computer (CC BY 4.0).",
+    "Contains modified Copernicus Sentinel data 2026; Sentinel-1 RTC and Sentinel-2 L2A "
+    "via Microsoft Planetary Computer.",
     "Building footprints © Overture Maps Foundation, OpenStreetMap contributors, Microsoft, Google (ODbL).",
-    "Census-block indicators: DANE CNPV 2018, via Mestre Carrillo et al., Zenodo doi:10.5281/zenodo.22015938 (CC BY 4.0 / ODbL).",
+    "Census-block indicators: DANE CNPV 2018, via Mestre Carrillo et al., "
+    "Zenodo doi:10.5281/zenodo.22015938 (CC BY 4.0 / ODbL).",
 ]
 
 CELL_PROPS = [
-    "h3", "city", "labelled", "frac_analysed", "y_any", "y_confirmed",
-    "n_buildings", "n_buildings_analysed", "n_possibly_damaged", "n_damaged", "n_destroyed",
-    "built_fraction", "mmi", "pga_pctg", "mmi_std", "sdi", "persons_2018",
-    "ms_frac_valid", "ms_n_buildings", "ms_n_damaged", "ms_y",
-    "s1_vv_lr_mean", "s1_vv_absz_mean", "s1_vh_absz_mean", "s2_d_bright_mean", "s2_valid_frac",
+    "h3",
+    "city",
+    "labelled",
+    "frac_analysed",
+    "y_any",
+    "y_confirmed",
+    "n_buildings",
+    "n_buildings_analysed",
+    "n_possibly_damaged",
+    "n_damaged",
+    "n_destroyed",
+    "built_fraction",
+    "mmi",
+    "pga_pctg",
+    "mmi_std",
+    "sdi",
+    "persons_2018",
+    "ms_frac_valid",
+    "ms_n_buildings",
+    "ms_n_damaged",
+    "ms_y",
+    "s1_vv_lr_mean",
+    "s1_vv_absz_mean",
+    "s1_vh_absz_mean",
+    "s2_d_bright_mean",
+    "s2_valid_frac",
 ]
 
 
 def _git_rev() -> str:
     try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_DIR,
-                             capture_output=True, text=True, check=True)
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_DIR, capture_output=True, text=True, check=True
+        )
         return out.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -83,12 +108,19 @@ def export_city(city: str) -> None:
     for _, row in t.iterrows():
         props = {c: _clean(row[c]) for c in CELL_PROPS + score_cols if c in t.columns}
         geom = row.geometry.__geo_interface__
-        geom = {"type": geom["type"],
-                "coordinates": [[[round(x, 6), round(y, 6)] for x, y in ring] for ring in geom["coordinates"]]}
+        geom = {
+            "type": geom["type"],
+            "coordinates": [[[round(x, 6), round(y, 6)] for x, y in ring] for ring in geom["coordinates"]],
+        }
         features.append({"type": "Feature", "id": row["h3"], "geometry": geom, "properties": props})
-    fc = {"type": "FeatureCollection", "metadata": {"disclaimer": DISCLAIMER,
-          "note": "p_* columns are out-of-fold scores from Milestone 1 baselines; NOT calibrated probabilities."},
-          "features": features}
+    fc = {
+        "type": "FeatureCollection",
+        "metadata": {
+            "disclaimer": DISCLAIMER,
+            "note": "p_* columns are out-of-fold scores from Milestone 1 baselines; NOT calibrated probabilities.",
+        },
+        "features": features,
+    }
     (out / "cells.geojson").write_text(json.dumps(fc, separators=(",", ":")))
 
     metrics = json.loads((paths.interim / f"{city}_metrics.json").read_text())
@@ -97,7 +129,10 @@ def export_city(city: str) -> None:
     report = {
         "meta": _meta(city),
         "metrics": metrics,
-        "imagery": {"sentinel1": sar_prov, "sentinel2": json.loads(opt_path.read_text()) if opt_path.exists() else None},
+        "imagery": {
+            "sentinel1": sar_prov,
+            "sentinel2": json.loads(opt_path.read_text()) if opt_path.exists() else None,
+        },
         "summary": summarize(t),
     }
     (out / "metrics.json").write_text(json.dumps(report, indent=2, default=_clean, allow_nan=False))

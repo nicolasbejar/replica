@@ -79,9 +79,7 @@ class ShakeGrid:
     fields: dict[str, np.ndarray]  # each (nlat, nlon), lat ascending
 
     def sample(self, lon: np.ndarray, lat: np.ndarray, field: str) -> np.ndarray:
-        f = RegularGridInterpolator(
-            (self.lats, self.lons), self.fields[field], bounds_error=False, fill_value=np.nan
-        )
+        f = RegularGridInterpolator((self.lats, self.lons), self.fields[field], bounds_error=False, fill_value=np.nan)
         return np.asarray(f(np.column_stack([lat, lon])))
 
 
@@ -94,10 +92,7 @@ def parse_shakemap_grid(path: Path) -> ShakeGrid:
     if spec is None:
         raise ValueError(f"{path}: missing grid_specification")
     nlon, nlat = int(spec.attrib["nlon"]), int(spec.attrib["nlat"])
-    names = [
-        e.attrib["name"]
-        for e in sorted(root.findall(f"{ns}grid_field"), key=lambda e: int(e.attrib["index"]))
-    ]
+    names = [e.attrib["name"] for e in sorted(root.findall(f"{ns}grid_field"), key=lambda e: int(e.attrib["index"]))]
     data_el = root.find(f"{ns}grid_data")
     if data_el is None or data_el.text is None:
         raise ValueError(f"{path}: missing grid_data")
@@ -109,9 +104,7 @@ def parse_shakemap_grid(path: Path) -> ShakeGrid:
     arr = arr[order]
     lons = arr[:nlon, lon_i]
     lats = arr[::nlon, lat_i]
-    fields = {
-        n: arr[:, i].reshape(nlat, nlon) for i, n in enumerate(names) if n not in ("LON", "LAT")
-    }
+    fields = {n: arr[:, i].reshape(nlat, nlon) for i, n in enumerate(names) if n not in ("LON", "LAT")}
     return ShakeGrid(lons, lats, fields)
 
 

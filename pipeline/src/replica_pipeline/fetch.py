@@ -116,7 +116,8 @@ def fetch_microsoft(city: str) -> None:
 
     cfg = load_config()["microsoft"]
     catalog = pystac_client.Client.open(cfg["stac_api"], modifier=pc.sign_inplace)
-    item = catalog.get_collection(cfg["collection"]).get_item(item_id)
+    collection = catalog.get_collection(cfg["collection"])
+    item = collection.get_item(item_id) if collection is not None else None
     if item is None:
         raise RuntimeError(f"STAC item {item_id} not found")
     out = get_paths().raw / "ms"

@@ -10,8 +10,16 @@ from .config import get_paths
 SHAKING = ["mmi", "pga_pctg", "pgv_cms", "mmi_std"]
 EXPOSURE = ["n_buildings", "built_fraction", "mean_footprint_m2"]
 SAR = [
-    "s1_vv_lr_mean", "s1_vv_lr_p10", "s1_vv_lr_p90", "s1_vv_lr_frac_change", "s1_vv_absz_mean",
-    "s1_vh_lr_mean", "s1_vh_lr_p10", "s1_vh_lr_p90", "s1_vh_lr_frac_change", "s1_vh_absz_mean",
+    "s1_vv_lr_mean",
+    "s1_vv_lr_p10",
+    "s1_vv_lr_p90",
+    "s1_vv_lr_frac_change",
+    "s1_vv_absz_mean",
+    "s1_vh_lr_mean",
+    "s1_vh_lr_p10",
+    "s1_vh_lr_p90",
+    "s1_vh_lr_frac_change",
+    "s1_vh_absz_mean",
 ]
 OPTICAL = ["s2_d_ndvi_mean", "s2_d_ndbi_mean", "s2_d_bright_mean", "s2_d_bright_p90"]
 CHANGE = SAR + OPTICAL

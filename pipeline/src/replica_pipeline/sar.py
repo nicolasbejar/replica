@@ -56,8 +56,14 @@ def _load(items: list, bbox: tuple[float, float, float, float], crs: str, res: f
         for pol in POLS:
             i.assets[pol].roles = ["data"]
     return odc.stac.load(
-        items, bands=list(POLS), bbox=bbox, crs=crs, resolution=res,
-        groupby="solar_day", chunks={}, resampling="bilinear",
+        items,
+        bands=list(POLS),
+        bbox=bbox,
+        crs=crs,
+        resolution=res,
+        groupby="solar_day",
+        chunks={},
+        resampling="bilinear",
     ).compute()
 
 
@@ -68,12 +74,16 @@ def aggregate_pixels(cells: np.ndarray, values: dict[str, np.ndarray]) -> pd.Dat
         df = pd.DataFrame({"h3": cells, "v": v}).dropna()
         g = df.groupby("h3")["v"]
         if stem.endswith("_lr"):
-            frames.append(pd.DataFrame({
-                f"{stem}_mean": g.mean(),
-                f"{stem}_p10": g.quantile(0.10),
-                f"{stem}_p90": g.quantile(0.90),
-                f"{stem}_frac_change": g.apply(lambda s: float((s.abs() > CHANGE_DB).mean())),
-            }))
+            frames.append(
+                pd.DataFrame(
+                    {
+                        f"{stem}_mean": g.mean(),
+                        f"{stem}_p10": g.quantile(0.10),
+                        f"{stem}_p90": g.quantile(0.90),
+                        f"{stem}_frac_change": g.apply(lambda s: float((s.abs() > CHANGE_DB).mean())),
+                    }
+                )
+            )
         else:
             frames.append(pd.DataFrame({f"{stem}_mean": g.mean()}))
     return pd.concat(frames, axis=1)
@@ -96,9 +106,10 @@ def sar_features(city: str, placebo_shift_days: int = 0) -> pd.DataFrame:
     bbox = (x0 - 0.003, y0 - 0.003, x1 + 0.003, y1 + 0.003)
     catalog = pystac_client.Client.open(cfg["microsoft"]["stac_api"], modifier=pc.sign_inplace)
     search = catalog.search(
-        collections=[s1["collection"]], bbox=bbox,
+        collections=[s1["collection"]],
+        bbox=bbox,
         datetime=f"{(event - timedelta(days=s1['pre_window_days'])).date()}/"
-                 f"{(event + timedelta(days=s1['post_window_days'])).date()}",
+        f"{(event + timedelta(days=s1['post_window_days'])).date()}",
     )
     items = list(search.items())
 
@@ -106,8 +117,7 @@ def sar_features(city: str, placebo_shift_days: int = 0) -> pd.DataFrame:
     provenance = []
     for orbit in s1["orbits"]:
         orbit_items = [
-            i for i in items
-            if i.properties.get("sat:relative_orbit") == orbit and all(p in i.assets for p in POLS)
+            i for i in items if i.properties.get("sat:relative_orbit") == orbit and all(p in i.assets for p in POLS)
         ]
         pre, post = select_scenes(orbit_items, event, s1["n_pre"], s1["n_post"])
         if placebo_shift_days:
@@ -127,18 +137,20 @@ def sar_features(city: str, placebo_shift_days: int = 0) -> pd.DataFrame:
             pre_lin = ds_pre[pol].where(ds_pre[pol] > 0)
             post_lin = ds_post[pol].where(ds_post[pol] > 0)
             lr = log_ratio_db(pre_lin.median("time").values, post_lin.median("time").values)
-            std_db = (10 * np.log10(pre_lin)).std("time").values
+            std_db = (10 * xr.apply_ufunc(np.log10, pre_lin)).std(dim="time").values
             z = lr / np.maximum(std_db, MIN_STD_DB)
             values[f"s1_{pol}_lr"] = lr.ravel()
             values[f"s1_{pol}_absz"] = np.abs(z).ravel()
         per_orbit.append(aggregate_pixels(cell_ids, values))
-        provenance.append({
-            "orbit": orbit,
-            "pre": [str(i.datetime.date()) for i in pre],
-            "post": [str(i.datetime.date()) for i in post],
-            "pre_ids": [i.id for i in pre],
-            "post_ids": [i.id for i in post],
-        })
+        provenance.append(
+            {
+                "orbit": orbit,
+                "pre": [str(i.datetime.date()) for i in pre],
+                "post": [str(i.datetime.date()) for i in post],
+                "pre_ids": [i.id for i in pre],
+                "post_ids": [i.id for i in post],
+            }
+        )
         log.info("orbit %s: pre %s, post %s", orbit, provenance[-1]["pre"], provenance[-1]["post"])
     if not per_orbit:
         raise RuntimeError(f"No usable Sentinel-1 orbit for {city}")

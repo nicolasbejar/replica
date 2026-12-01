@@ -4,6 +4,7 @@ number comes with a block-bootstrap 95% interval (resampling spatial blocks, not
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 from sklearn.metrics import average_precision_score, brier_score_loss, cohen_kappa_score, roc_auc_score
@@ -29,8 +30,13 @@ def brier(y: np.ndarray, p: np.ndarray) -> float:
 
 
 def block_bootstrap_ci(
-    y: np.ndarray, s: np.ndarray, groups: np.ndarray, metric: Metric,
-    n_boot: int = 2000, seed: int = 0, alpha: float = 0.05,
+    y: np.ndarray,
+    s: np.ndarray,
+    groups: np.ndarray,
+    metric: Metric,
+    n_boot: int = 2000,
+    seed: int = 0,
+    alpha: float = 0.05,
 ) -> tuple[float, float, float]:
     """Point estimate and percentile CI, resampling whole spatial blocks with replacement."""
     y, s, groups = np.asarray(y), np.asarray(s, dtype=float), np.asarray(groups)
@@ -62,7 +68,11 @@ def agreement(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
     tn = int(((a == 0) & (b == 0)).sum())
     n = len(a)
     return {
-        "n": n, "both_damaged": tp, "only_b": fp, "only_a": fn, "both_undamaged": tn,
+        "n": n,
+        "both_damaged": tp,
+        "only_b": fp,
+        "only_a": fn,
+        "both_undamaged": tn,
         "observed_agreement": (tp + tn) / n if n else float("nan"),
         "cohen_kappa": float(cohen_kappa_score(a, b)) if n and len(np.unique(np.r_[a, b])) > 1 else float("nan"),
         "b_precision_vs_a": tp / (tp + fp) if tp + fp else float("nan"),
@@ -71,9 +81,15 @@ def agreement(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
 
 
 def paired_block_bootstrap_diff(
-    y: np.ndarray, s_a: np.ndarray, s_b: np.ndarray, groups: np.ndarray, metric: Metric,
-    n_boot: int = 2000, seed: int = 0, alpha: float = 0.05,
-) -> dict[str, float]:
+    y: np.ndarray,
+    s_a: np.ndarray,
+    s_b: np.ndarray,
+    groups: np.ndarray,
+    metric: Metric,
+    n_boot: int = 2000,
+    seed: int = 0,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
     """metric(a) - metric(b) on the same resampled blocks; P(diff <= 0) as a one-sided check."""
     y, groups = np.asarray(y), np.asarray(groups)
     s_a, s_b = np.asarray(s_a, dtype=float), np.asarray(s_b, dtype=float)
