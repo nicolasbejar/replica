@@ -4,13 +4,15 @@
 CITY ?= pereira
 UV := cd pipeline && uv run
 
-.PHONY: help setup fetch run pereira test lint format typecheck check clean-interim
+.PHONY: help setup fetch run pereira all-cities multicity test lint format typecheck check clean-interim
 
 help:
 	@echo "setup      install the pipeline environment (uv)"
 	@echo "fetch      download raw public data for CITY=$(CITY) into data/raw (git-ignored)"
 	@echo "run        full pipeline for CITY=$(CITY): fetch, cells, sar, optical, evaluate, export, report"
 	@echo "pereira    run for Pereira (Milestone 1)"
+	@echo "all-cities per-city tables for every labelled city (M2 inputs)"
+	@echo "multicity  leave-one-city-out evaluation, label filtering, exports (M2)"
 	@echo "check      lint + typecheck + tests"
 
 setup:
@@ -24,6 +26,13 @@ run:
 
 pereira:
 	$(MAKE) run CITY=pereira
+
+CITIES := pereira cali quibdo istmina buenaventura
+all-cities:
+	for c in $(CITIES); do for s in fetch cells sar optical; do (cd pipeline && uv run replica $$s --city $$c) || exit 1; done; done
+
+multicity: all-cities
+	$(UV) replica multicity
 
 test:
 	$(UV) pytest -q

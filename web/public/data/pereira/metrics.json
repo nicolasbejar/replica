@@ -2,8 +2,8 @@
   "meta": {
     "disclaimer": "Research prototype. Not for operational use.",
     "city": "pereira",
-    "generated_utc": "2026-12-01T08:40:08+00:00",
-    "pipeline_commit": "1d68941",
+    "generated_utc": "2026-12-01T09:01:15+00:00",
+    "pipeline_commit": "2e5b9fb",
     "config": {
       "grid": {
         "h3_resolution": 9,
@@ -39,13 +39,23 @@
         "spatial_block_km": 1.0,
         "n_folds": 5,
         "seed": 2026,
-        "placebo_shift_days": 36
+        "placebo_shift_days": 36,
+        "n_boot_multicity": 1000,
+        "n_random_removal": 20
       }
     },
     "inputs": {
       "cems/EMSR916_products.zip": {
         "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR916/EMSR916_products.zip",
         "sha256": "74443689a50e62d6f744b534ceb7fb1f1421a7dbef3219eb78055f548346052e"
+      },
+      "ms/cali-2026-08-10_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_overture_building_footprints_with_predictions.gpkg",
+        "sha256": "56055fd73b66d50e5ceed3321f92b7849ad66891f8591d19915905cd6c9d49d0"
+      },
+      "ms/cali-2026-08-10_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_valid_area_mask.geojson",
+        "sha256": "4f13051b9054400a6ab0a80fbf5c287cd0debad7e49c937ebe393c0f728e25a4"
       },
       "ms/pereira-2026-08-12_overture-buildings.gpkg": {
         "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_overture_buildings_with_predictions.gpkg",
@@ -55,9 +65,25 @@
         "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_valid_area_mask.geojson",
         "sha256": "505fec88d99b9709a462d55c914ba8c552f0424c8b1eb8a896aafe6313538440"
       },
+      "overture/buenaventura_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "bcbef195132870e92c90d30270c97c91baa67ad95db04feb537077d1f8316c9c"
+      },
+      "overture/cali_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "ff2b4d93c1e1cc22e3fa9778095119b6e861bd0d4d945fdca182e4e1f554afee"
+      },
+      "overture/istmina_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "5e3a7a23590857c62fa32063467566905a60e548f4dd174d26f1f786d5eadd16"
+      },
       "overture/pereira_2026-10-21.0.parquet": {
         "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
         "sha256": "069c2878fe59647dffef1b50bc3e1133bc2df47330d5f7d7a3312e59b30f4487"
+      },
+      "overture/quibdo_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "26ef1a811e71bbfc3789e80e07bc482615e86e47b5caa1778d3a0419bf5113ae"
       },
       "usgs/grid.xml": {
         "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/grid.xml",

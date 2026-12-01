@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "disclaimer": "Research prototype. Not for operational use.",
+    "city": "cali",
+    "generated_utc": "2026-12-01T09:01:15+00:00",
+    "pipeline_commit": "2e5b9fb",
+    "config": {
+      "grid": {
+        "h3_resolution": 9,
+        "min_analysed_fraction": 0.5,
+        "metric_crs": "EPSG:32618"
+      },
+      "sentinel1": {
+        "collection": "sentinel-1-rtc",
+        "orbits": [
+          48,
+          142
+        ],
+        "pre_window_days": 60,
+        "post_window_days": 35,
+        "n_pre": 4,
+        "n_post": 3,
+        "resolution_m": 10
+      },
+      "sentinel2": {
+        "collection": "sentinel-2-l2a",
+        "pre_window_days": 75,
+        "post_window_days": 40,
+        "max_scene_cloud": 80,
+        "resolution_m": 10,
+        "clear_scl": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "evaluation": {
+        "spatial_block_km": 1.0,
+        "n_folds": 5,
+        "seed": 2026,
+        "placebo_shift_days": 36,
+        "n_boot_multicity": 1000,
+        "n_random_removal": 20
+      }
+    },
+    "inputs": {
+      "cems/EMSR916_products.zip": {
+        "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR916/EMSR916_products.zip",
+        "sha256": "74443689a50e62d6f744b534ceb7fb1f1421a7dbef3219eb78055f548346052e"
+      },
+      "ms/cali-2026-08-10_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_overture_building_footprints_with_predictions.gpkg",
+        "sha256": "56055fd73b66d50e5ceed3321f92b7849ad66891f8591d19915905cd6c9d49d0"
+      },
+      "ms/cali-2026-08-10_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_valid_area_mask.geojson",
+        "sha256": "4f13051b9054400a6ab0a80fbf5c287cd0debad7e49c937ebe393c0f728e25a4"
+      },
+      "ms/pereira-2026-08-12_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_overture_buildings_with_predictions.gpkg",
+        "sha256": "d5930da99b0a933dd65fa82e5a06c3e219adf09190822f92d173abe6f477504e"
+      },
+      "ms/pereira-2026-08-12_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_valid_area_mask.geojson",
+        "sha256": "505fec88d99b9709a462d55c914ba8c552f0424c8b1eb8a896aafe6313538440"
+      },
+      "overture/buenaventura_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "bcbef195132870e92c90d30270c97c91baa67ad95db04feb537077d1f8316c9c"
+      },
+      "overture/cali_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "ff2b4d93c1e1cc22e3fa9778095119b6e861bd0d4d945fdca182e4e1f554afee"
+      },
+      "overture/istmina_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "5e3a7a23590857c62fa32063467566905a60e548f4dd174d26f1f786d5eadd16"
+      },
+      "overture/pereira_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "069c2878fe59647dffef1b50bc3e1133bc2df47330d5f7d7a3312e59b30f4487"
+      },
+      "overture/quibdo_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "26ef1a811e71bbfc3789e80e07bc482615e86e47b5caa1778d3a0419bf5113ae"
+      },
+      "usgs/grid.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/grid.xml",
+        "sha256": "8517b87f8aa7843ffa31c8a856424399428cc152c5f314531ffc69028bef8a41"
+      },
+      "usgs/uncertainty.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/uncertainty.xml",
+        "sha256": "49c6cd52eadcad26379f4f9340365e2146715851d1c73ca774f06a67b29e6f04"
+      },
+      "zenodo/z.zip": {
+        "url": "https://zenodo.org/records/22015938/files/EMSR916_Zenodo_FINAL_DOI.zip",
+        "sha256": "7b51fca0f66e55893c4e25549628a22585cb745388c8403373b01a40ea6d0a57"
+      }
+    },
+    "attribution": [
+      "Copernicus Emergency Management Service (\u00a9 2026 European Union), EMSR916.",
+      "U.S. Geological Survey, ShakeMap us6000tjl2 (version 11).",
+      "Microsoft AI for Good Lab, Predicted Building Damage: Colombia Earthquake 2026, via Microsoft Planetary Computer (CC BY 4.0).",
+      "Contains modified Copernicus Sentinel data 2026; Sentinel-1 RTC and Sentinel-2 L2A via Microsoft Planetary Computer.",
+      "Building footprints \u00a9 Overture Maps Foundation, OpenStreetMap contributors, Microsoft, Google (ODbL).",
+      "Census-block indicators: DANE CNPV 2018, via Mestre Carrillo et al., Zenodo doi:10.5281/zenodo.22015938 (CC BY 4.0 / ODbL)."
+    ]
+  },
+  "metrics": null,
+  "imagery": {
+    "sentinel1": [
+      {
+        "orbit": 48,
+        "pre": [
+          "2026-06-14",
+          "2026-07-02",
+          "2026-07-14",
+          "2026-07-26"
+        ],
+        "post": [
+          "2026-08-13",
+          "2026-08-19",
+          "2026-08-31"
+        ],
+        "pre_ids": [
+          "S1D_IW_GRDH_1SDV_20260614T232104_20260614T232129_003239_005A79_rtc",
+          "S1C_IW_GRDH_1SDV_20260702T232104_20260702T232129_008371_010908_rtc",
+          "S1C_IW_GRDH_1SDV_20260714T232100_20260714T232125_008546_010EB2_rtc",
+          "S1C_IW_GRDH_1SDV_20260726T232100_20260726T232125_008721_01147F_rtc"
+        ],
+        "post_ids": [
+          "S1D_IW_GRDH_1SDV_20260813T232102_20260813T232132_004114_00783D_rtc",
+          "S1C_IW_GRDH_1SDV_20260819T232102_20260819T232127_009071_012015_rtc",
+          "S1C_IW_GRDH_1SDV_20260831T232102_20260831T232127_009246_0125F0_rtc"
+        ]
+      },
+      {
+        "orbit": 142,
+        "pre": [
+          "2026-07-21",
+          "2026-07-27",
+          "2026-08-02",
+          "2026-08-08"
+        ],
+        "post": [
+          "2026-08-14",
+          "2026-08-20",
+          "2026-08-26"
+        ],
+        "pre_ids": [
+          "S1C_IW_GRDH_1SDV_20260721T105050_20260721T105115_008640_0111EF_rtc",
+          "S1D_IW_GRDH_1SDV_20260727T105104_20260727T105129_003858_006F4E_rtc",
+          "S1C_IW_GRDH_1SDV_20260802T105051_20260802T105116_008815_0117B6_rtc",
+          "S1D_IW_GRDH_1SDV_20260808T105104_20260808T105129_004033_007567_rtc"
+        ],
+        "post_ids": [
+          "S1C_IW_GRDH_1SDV_20260814T105051_20260814T105116_008990_011D78_rtc",
+          "S1D_IW_GRDH_1SDV_20260820T105056_20260820T105121_004208_007B79_rtc",
+          "S1C_IW_GRDH_1SDV_20260826T105052_20260826T105117_009165_012350_rtc"
+        ]
+      }
+    ],
+    "sentinel2": {
+      "pre": [
+        "S2A_MSIL2A_20260721T153641_R068_T18NUJ_20260721T232609",
+        "S2A_MSIL2A_20260731T154011_R068_T18NUJ_20260801T030014",
+        "S2B_MSIL2A_20260624T153629_R068_T18NUJ_20260624T204127",
+        "S2B_MSIL2A_20260714T153629_R068_T18NUJ_20260714T203846",
+        "S2B_MSIL2A_20260724T153629_R068_T18NUJ_20260724T204028",
+        "S2C_MSIL2A_20260619T153631_R068_T18NUJ_20260619T215311",
+        "S2C_MSIL2A_20260629T153621_R068_T18NUJ_20260629T215110",
+        "S2C_MSIL2A_20260729T153631_R068_T18NUJ_20260729T214411",
+        "S2C_MSIL2A_20260808T153631_R068_T18NUJ_20260808T214114"
+      ],
+      "post": [
+        "S2A_MSIL2A_20260810T153641_R068_T18NUJ_20260811T003714",
+        "S2A_MSIL2A_20260820T154001_R068_T18NUJ_20260821T025108",
+        "S2A_MSIL2A_20260909T154001_R068_T18NUJ_20260909T232309",
+        "S2A_MSIL2A_20260919T153641_R068_T18NUJ_20260919T232952",
+        "S2B_MSIL2A_20260813T153629_R068_T18NUJ_20260813T204121",
+        "S2B_MSIL2A_20260823T153619_R068_T18NUJ_20260823T204052",
+        "S2B_MSIL2A_20260902T153619_R068_T18NUJ_20260902T204510",
+        "S2B_MSIL2A_20260912T153619_R068_T18NUJ_20260912T204901",
+        "S2C_MSIL2A_20260818T153621_R068_T18NUJ_20260818T214708",
+        "S2C_MSIL2A_20260917T153621_R068_T18NUJ_20260917T214908"
+      ]
+    }
+  },
+  "summary": {
+    "n_cells": 244,
+    "n_labelled_cells": 132,
+    "n_cells_with_graded_damage": 10,
+    "n_graded_buildings": 21,
+    "n_buildings_analysed": 1309,
+    "mmi_range": [
+      6.42,
+      6.97
+    ]
+  }
+}

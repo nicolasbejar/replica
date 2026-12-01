@@ -1,0 +1,2619 @@
+{
+  "meta": {
+    "disclaimer": "Research prototype. Not for operational use.",
+    "city": [
+      "buenaventura",
+      "cali",
+      "istmina",
+      "pereira",
+      "quibdo"
+    ],
+    "generated_utc": "2026-12-01T09:01:15+00:00",
+    "pipeline_commit": "2e5b9fb",
+    "config": {
+      "grid": {
+        "h3_resolution": 9,
+        "min_analysed_fraction": 0.5,
+        "metric_crs": "EPSG:32618"
+      },
+      "sentinel1": {
+        "collection": "sentinel-1-rtc",
+        "orbits": [
+          48,
+          142
+        ],
+        "pre_window_days": 60,
+        "post_window_days": 35,
+        "n_pre": 4,
+        "n_post": 3,
+        "resolution_m": 10
+      },
+      "sentinel2": {
+        "collection": "sentinel-2-l2a",
+        "pre_window_days": 75,
+        "post_window_days": 40,
+        "max_scene_cloud": 80,
+        "resolution_m": 10,
+        "clear_scl": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "evaluation": {
+        "spatial_block_km": 1.0,
+        "n_folds": 5,
+        "seed": 2026,
+        "placebo_shift_days": 36,
+        "n_boot_multicity": 1000,
+        "n_random_removal": 20
+      }
+    },
+    "inputs": {
+      "cems/EMSR916_products.zip": {
+        "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR916/EMSR916_products.zip",
+        "sha256": "74443689a50e62d6f744b534ceb7fb1f1421a7dbef3219eb78055f548346052e"
+      },
+      "ms/cali-2026-08-10_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_overture_building_footprints_with_predictions.gpkg",
+        "sha256": "56055fd73b66d50e5ceed3321f92b7849ad66891f8591d19915905cd6c9d49d0"
+      },
+      "ms/cali-2026-08-10_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/cali/2026-08-10/airbus_8-10_cali_valid_area_mask.geojson",
+        "sha256": "4f13051b9054400a6ab0a80fbf5c287cd0debad7e49c937ebe393c0f728e25a4"
+      },
+      "ms/pereira-2026-08-12_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_overture_buildings_with_predictions.gpkg",
+        "sha256": "d5930da99b0a933dd65fa82e5a06c3e219adf09190822f92d173abe6f477504e"
+      },
+      "ms/pereira-2026-08-12_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_valid_area_mask.geojson",
+        "sha256": "505fec88d99b9709a462d55c914ba8c552f0424c8b1eb8a896aafe6313538440"
+      },
+      "overture/buenaventura_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "bcbef195132870e92c90d30270c97c91baa67ad95db04feb537077d1f8316c9c"
+      },
+      "overture/cali_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "ff2b4d93c1e1cc22e3fa9778095119b6e861bd0d4d945fdca182e4e1f554afee"
+      },
+      "overture/istmina_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "5e3a7a23590857c62fa32063467566905a60e548f4dd174d26f1f786d5eadd16"
+      },
+      "overture/pereira_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "069c2878fe59647dffef1b50bc3e1133bc2df47330d5f7d7a3312e59b30f4487"
+      },
+      "overture/quibdo_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "26ef1a811e71bbfc3789e80e07bc482615e86e47b5caa1778d3a0419bf5113ae"
+      },
+      "usgs/grid.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/grid.xml",
+        "sha256": "8517b87f8aa7843ffa31c8a856424399428cc152c5f314531ffc69028bef8a41"
+      },
+      "usgs/uncertainty.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/uncertainty.xml",
+        "sha256": "49c6cd52eadcad26379f4f9340365e2146715851d1c73ca774f06a67b29e6f04"
+      },
+      "zenodo/z.zip": {
+        "url": "https://zenodo.org/records/22015938/files/EMSR916_Zenodo_FINAL_DOI.zip",
+        "sha256": "7b51fca0f66e55893c4e25549628a22585cb745388c8403373b01a40ea6d0a57"
+      }
+    },
+    "attribution": [
+      "Copernicus Emergency Management Service (\u00a9 2026 European Union), EMSR916.",
+      "U.S. Geological Survey, ShakeMap us6000tjl2 (version 11).",
+      "Microsoft AI for Good Lab, Predicted Building Damage: Colombia Earthquake 2026, via Microsoft Planetary Computer (CC BY 4.0).",
+      "Contains modified Copernicus Sentinel data 2026; Sentinel-1 RTC and Sentinel-2 L2A via Microsoft Planetary Computer.",
+      "Building footprints \u00a9 Overture Maps Foundation, OpenStreetMap contributors, Microsoft, Google (ODbL).",
+      "Census-block indicators: DANE CNPV 2018, via Mestre Carrillo et al., Zenodo doi:10.5281/zenodo.22015938 (CC BY 4.0 / ODbL)."
+    ]
+  },
+  "metrics": {
+    "cities": {
+      "pereira": {
+        "n_labelled": 87,
+        "n_positive_any": 45,
+        "n_positive_confirmed": 40,
+        "sdi_median": 0.08293002030129233,
+        "s2_valid_frac_mean": 0.9997928963446204
+      },
+      "cali": {
+        "n_labelled": 132,
+        "n_positive_any": 10,
+        "n_positive_confirmed": 9,
+        "sdi_median": 0.06748730752488882,
+        "s2_valid_frac_mean": 0.9999199969833618
+      },
+      "quibdo": {
+        "n_labelled": 49,
+        "n_positive_any": 22,
+        "n_positive_confirmed": 13,
+        "sdi_median": 0.5803547723961756,
+        "s2_valid_frac_mean": 0.9079420307921009
+      },
+      "istmina": {
+        "n_labelled": 28,
+        "n_positive_any": 6,
+        "n_positive_confirmed": 6,
+        "sdi_median": 0.6541813856400394,
+        "s2_valid_frac_mean": 0.9356117866543808
+      },
+      "buenaventura": {
+        "n_labelled": 107,
+        "n_positive_any": 60,
+        "n_positive_confirmed": 56,
+        "sdi_median": 0.2647058823529412,
+        "s2_valid_frac_mean": 0.9746263889563419
+      }
+    },
+    "labels": {
+      "y_any": {
+        "loco": {
+          "shaking": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std"
+            ],
+            "macro_auc": {
+              "value": 0.4912266049133855,
+              "ci95": [
+                0.39177508066218714,
+                0.5633751457277049
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.4372340425531915,
+                  "ci95": [
+                    0.3143493808802082,
+                    0.5742641819020187
+                  ]
+                },
+                "ap": {
+                  "value": 0.5425852031113675,
+                  "ci95": [
+                    0.42909934637322056,
+                    0.6883528992490454
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7581967213114754,
+                  "ci95": [
+                    0.509975,
+                    0.93234188412207
+                  ]
+                },
+                "ap": {
+                  "value": 0.40949877501544896,
+                  "ci95": [
+                    0.16570556595938274,
+                    0.6896656819634759
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.2878787878787879,
+                  "ci95": [
+                    0.0,
+                    0.4755910755910756
+                  ]
+                },
+                "ap": {
+                  "value": 0.17406186406186408,
+                  "ci95": [
+                    0.04976190476190477,
+                    0.3894361819010157
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.5502645502645502,
+                  "ci95": [
+                    0.38678031271054525,
+                    0.6845675770308123
+                  ]
+                },
+                "ap": {
+                  "value": 0.5148538145788413,
+                  "ci95": [
+                    0.33614721971650463,
+                    0.7182895031564988
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.4225589225589226,
+                  "ci95": [
+                    0.2666358024691358,
+                    0.5587265316205533
+                  ]
+                },
+                "ap": {
+                  "value": 0.43777223945155036,
+                  "ci95": [
+                    0.3561069428047242,
+                    0.6652136521652836
+                  ]
+                }
+              }
+            }
+          },
+          "exposure": {
+            "features": [
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2"
+            ],
+            "macro_auc": {
+              "value": 0.5781128406660321,
+              "ci95": [
+                0.4978128946284699,
+                0.6595779750161965
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.6226950354609929,
+                  "ci95": [
+                    0.47358335470932533,
+                    0.7425089285714285
+                  ]
+                },
+                "ap": {
+                  "value": 0.638794097508642,
+                  "ci95": [
+                    0.5270174769439703,
+                    0.7705129139414781
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.5499999999999999,
+                  "ci95": [
+                    0.3318221349904292,
+                    0.7941325920612148
+                  ]
+                },
+                "ap": {
+                  "value": 0.19733742961007042,
+                  "ci95": [
+                    0.046919447392333294,
+                    0.4869007222863847
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5227272727272727,
+                  "ci95": [
+                    0.34563492063492063,
+                    0.7276223776223777
+                  ]
+                },
+                "ap": {
+                  "value": 0.23575473439603875,
+                  "ci95": [
+                    0.1258874458874459,
+                    0.4482480235813569
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.6042328042328042,
+                  "ci95": [
+                    0.4403997421018698,
+                    0.756467156862745
+                  ]
+                },
+                "ap": {
+                  "value": 0.6263207492843645,
+                  "ci95": [
+                    0.4475665228156264,
+                    0.7978466022103293
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5909090909090909,
+                  "ci95": [
+                    0.40122525542784165,
+                    0.7857589285714286
+                  ]
+                },
+                "ap": {
+                  "value": 0.5620956017559777,
+                  "ci95": [
+                    0.37198658294302844,
+                    0.8440863390807253
+                  ]
+                }
+              }
+            }
+          },
+          "change": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.6450857219360883,
+              "ci95": [
+                0.5499216703541705,
+                0.7365439266175418
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.4946808510638298,
+                  "ci95": [
+                    0.367350933908046,
+                    0.6296144654341375
+                  ]
+                },
+                "ap": {
+                  "value": 0.5386584904795225,
+                  "ci95": [
+                    0.4022815644417664,
+                    0.7665156957470207
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7549180327868852,
+                  "ci95": [
+                    0.5,
+                    0.9268728222996516
+                  ]
+                },
+                "ap": {
+                  "value": 0.43188612301498625,
+                  "ci95": [
+                    0.13074363754611867,
+                    0.7030280483405482
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5075757575757576,
+                  "ci95": [
+                    0.2181378299120235,
+                    0.8680287725742272
+                  ]
+                },
+                "ap": {
+                  "value": 0.24134251416860114,
+                  "ci95": [
+                    0.08288690476190477,
+                    0.75
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8201058201058202,
+                  "ci95": [
+                    0.6824777786905446,
+                    0.9156911609329995
+                  ]
+                },
+                "ap": {
+                  "value": 0.8813301762111888,
+                  "ci95": [
+                    0.7266701793183716,
+                    0.9569379400734509
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6481481481481483,
+                  "ci95": [
+                    0.4514828234031133,
+                    0.7947053910245834
+                  ]
+                },
+                "ap": {
+                  "value": 0.5434767046205058,
+                  "ci95": [
+                    0.434197515924672,
+                    0.7511176956572064
+                  ]
+                }
+              }
+            }
+          },
+          "shaking+exposure+change": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.6364715603222754,
+              "ci95": [
+                0.5240985072188008,
+                0.7161862322492684
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.47056737588652475,
+                  "ci95": [
+                    0.3506426738237809,
+                    0.6053141389933799
+                  ]
+                },
+                "ap": {
+                  "value": 0.524659146881694,
+                  "ci95": [
+                    0.3965137268041516,
+                    0.7240633617823041
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7524590163934426,
+                  "ci95": [
+                    0.514791742850874,
+                    0.9419250645994831
+                  ]
+                },
+                "ap": {
+                  "value": 0.4881571334815832,
+                  "ci95": [
+                    0.13321683674428692,
+                    0.809805679757136
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5075757575757576,
+                  "ci95": [
+                    0.05806451612903244,
+                    0.8150349650349651
+                  ]
+                },
+                "ap": {
+                  "value": 0.27910481331533965,
+                  "ci95": [
+                    0.06926406926406926,
+                    0.7859890109890111
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.7682539682539684,
+                  "ci95": [
+                    0.6349081854964209,
+                    0.8756098433730013
+                  ]
+                },
+                "ap": {
+                  "value": 0.8259764411031142,
+                  "ci95": [
+                    0.640491731617395,
+                    0.9319966436045769
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6835016835016835,
+                  "ci95": [
+                    0.4847159090909091,
+                    0.800046439628483
+                  ]
+                },
+                "ap": {
+                  "value": 0.5708864712551496,
+                  "ci95": [
+                    0.47383475840669464,
+                    0.7907256903063147
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_all": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90",
+              "sdi"
+            ],
+            "macro_auc": {
+              "value": 0.6265031835453879,
+              "ci95": [
+                0.5370915675599208,
+                0.712023347529565
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.5156028368794325,
+                  "ci95": [
+                    0.38243014944769327,
+                    0.6296003846153846
+                  ]
+                },
+                "ap": {
+                  "value": 0.6115670747743399,
+                  "ci95": [
+                    0.4597961061474938,
+                    0.760115599404675
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7524590163934426,
+                  "ci95": [
+                    0.5803932178932178,
+                    0.9174972354193972
+                  ]
+                },
+                "ap": {
+                  "value": 0.4907801957212032,
+                  "ci95": [
+                    0.21344239583226018,
+                    0.7415746039925813
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5151515151515151,
+                  "ci95": [
+                    0.15481481481481482,
+                    0.875
+                  ]
+                },
+                "ap": {
+                  "value": 0.25805555555555554,
+                  "ci95": [
+                    0.08504283199955999,
+                    0.7451001764766947
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.7735449735449735,
+                  "ci95": [
+                    0.6553120345973192,
+                    0.8677079061289588
+                  ]
+                },
+                "ap": {
+                  "value": 0.8081802128384143,
+                  "ci95": [
+                    0.6109062663313626,
+                    0.9229896100280709
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5757575757575758,
+                  "ci95": [
+                    0.40673363095238096,
+                    0.76459375
+                  ]
+                },
+                "ap": {
+                  "value": 0.5759020373217423,
+                  "ci95": [
+                    0.35358274328759043,
+                    0.8528984252971719
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_no_vulnerability": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.6260813996426136,
+              "ci95": [
+                0.5427842136002359,
+                0.7104099318809347
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.5180851063829787,
+                  "ci95": [
+                    0.4006704201726888,
+                    0.6253971163245355
+                  ]
+                },
+                "ap": {
+                  "value": 0.6191111453360904,
+                  "ci95": [
+                    0.4724243127788976,
+                    0.7679204107526922
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7434426229508196,
+                  "ci95": [
+                    0.5523187820693265,
+                    0.9310380568422256
+                  ]
+                },
+                "ap": {
+                  "value": 0.5512178795564789,
+                  "ci95": [
+                    0.24638756990300645,
+                    0.8138988095238096
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.45454545454545453,
+                  "ci95": [
+                    0.11982795698924734,
+                    0.7505555555555556
+                  ]
+                },
+                "ap": {
+                  "value": 0.22764161220043572,
+                  "ci95": [
+                    0.07660984848484849,
+                    0.6026393223071723
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8116402116402117,
+                  "ci95": [
+                    0.7030712514891014,
+                    0.9020560403456532
+                  ]
+                },
+                "ap": {
+                  "value": 0.8589913459538195,
+                  "ci95": [
+                    0.7019175849098757,
+                    0.9453971671495282
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6026936026936027,
+                  "ci95": [
+                    0.4591806898197876,
+                    0.7899899839743589
+                  ]
+                },
+                "ap": {
+                  "value": 0.6039185617249454,
+                  "ci95": [
+                    0.38549927317967,
+                    0.8823811339057949
+                  ]
+                }
+              }
+            }
+          },
+          "control_sar_placebo": {
+            "features": [
+              "placebo_s1_vv_lr_mean",
+              "placebo_s1_vv_lr_p10",
+              "placebo_s1_vv_lr_p90",
+              "placebo_s1_vv_lr_frac_change",
+              "placebo_s1_vv_absz_mean",
+              "placebo_s1_vh_lr_mean",
+              "placebo_s1_vh_lr_p10",
+              "placebo_s1_vh_lr_p90",
+              "placebo_s1_vh_lr_frac_change",
+              "placebo_s1_vh_absz_mean"
+            ],
+            "macro_auc": {
+              "value": 0.4195819724979125,
+              "ci95": [
+                0.35629708291463075,
+                0.5236904019048586
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.3946808510638298,
+                  "ci95": [
+                    0.272461921884053,
+                    0.5109019601760073
+                  ]
+                },
+                "ap": {
+                  "value": 0.49510856296469596,
+                  "ci95": [
+                    0.3997612771868223,
+                    0.6258864775839905
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.39262295081967213,
+                  "ci95": [
+                    0.2256251628301776,
+                    0.5059783966033966
+                  ]
+                },
+                "ap": {
+                  "value": 0.06401152308729702,
+                  "ci95": [
+                    0.02922353257917332,
+                    0.13039986839292908
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.44696969696969696,
+                  "ci95": [
+                    0.25,
+                    0.9034313725490198
+                  ]
+                },
+                "ap": {
+                  "value": 0.2396825396825397,
+                  "ci95": [
+                    0.09990607832713097,
+                    0.7155967643467646
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.33333333333333337,
+                  "ci95": [
+                    0.24094438532351542,
+                    0.4899322169059011
+                  ]
+                },
+                "ap": {
+                  "value": 0.4558506015557469,
+                  "ci95": [
+                    0.36552842058307244,
+                    0.5961709645792732
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5303030303030303,
+                  "ci95": [
+                    0.3342023172905526,
+                    0.7101507713884994
+                  ]
+                },
+                "ap": {
+                  "value": 0.5731695936442824,
+                  "ci95": [
+                    0.42323202871128063,
+                    0.7801708408732098
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "pooled_block_cv": {
+          "shaking": {
+            "macro_auc": {
+              "value": 0.4430024714398625,
+              "ci95": [
+                0.338752008542147,
+                0.5219927180900771
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.4117021276595745,
+                  "ci95": [
+                    0.28608579268050643,
+                    0.527714967493088
+                  ]
+                },
+                "ap": {
+                  "value": 0.4976705441933826,
+                  "ci95": [
+                    0.41499225683537244,
+                    0.6286248113483148
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.6663934426229509,
+                  "ci95": [
+                    0.5122140688259109,
+                    0.817421123509042
+                  ]
+                },
+                "ap": {
+                  "value": 0.11587599817483368,
+                  "ci95": [
+                    0.05455685045419185,
+                    0.224425255356624
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.4318181818181818,
+                  "ci95": [
+                    0.0,
+                    0.6818181818181818
+                  ]
+                },
+                "ap": {
+                  "value": 0.22861552028218696,
+                  "ci95": [
+                    0.06666666666666667,
+                    0.4352664239410844
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.4306878306878307,
+                  "ci95": [
+                    0.2963263826500261,
+                    0.6010147403833385
+                  ]
+                },
+                "ap": {
+                  "value": 0.49446312012185745,
+                  "ci95": [
+                    0.3198197380232202,
+                    0.6703930137536434
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.27441077441077444,
+                  "ci95": [
+                    0.16611298867373037,
+                    0.4574065540437822
+                  ]
+                },
+                "ap": {
+                  "value": 0.3737480764622098,
+                  "ci95": [
+                    0.32977190339859636,
+                    0.6438870487250671
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_all": {
+            "macro_auc": {
+              "value": 0.6167423130939002,
+              "ci95": [
+                0.5270694800055004,
+                0.7022067858244937
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 60,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.6936170212765957,
+                  "ci95": [
+                    0.5723465522572666,
+                    0.7988425997406127
+                  ]
+                },
+                "ap": {
+                  "value": 0.738479735867187,
+                  "ci95": [
+                    0.6071563800190244,
+                    0.8636269583671505
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 10,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.671311475409836,
+                  "ci95": [
+                    0.33528424792735884,
+                    0.903962740888144
+                  ]
+                },
+                "ap": {
+                  "value": 0.3429744744736729,
+                  "ci95": [
+                    0.13447447365218454,
+                    0.5850482452102344
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.3409090909090909,
+                  "ci95": [
+                    0.09090909090909094,
+                    0.5381666666666667
+                  ]
+                },
+                "ap": {
+                  "value": 0.18683807134894093,
+                  "ci95": [
+                    0.06620553359683795,
+                    0.40440607012035584
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 45,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.7835978835978836,
+                  "ci95": [
+                    0.6133810331303065,
+                    0.9063478871158391
+                  ]
+                },
+                "ap": {
+                  "value": 0.8487424955512194,
+                  "ci95": [
+                    0.647378670184209,
+                    0.9525349411291821
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 22,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5942760942760943,
+                  "ci95": [
+                    0.4923214651870443,
+                    0.7223039215686273
+                  ]
+                },
+                "ap": {
+                  "value": 0.5812324060855075,
+                  "ci95": [
+                    0.38101826449630677,
+                    0.8390231503727564
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "loco_differences": {
+          "lgbm_all_minus_shaking": {
+            "value": 0.1352765786320024,
+            "ci95": [
+              0.023884954304318928,
+              0.27497831613662743
+            ],
+            "p_le_0": 0.008
+          },
+          "change_minus_placebo": {
+            "value": 0.22550374943817575,
+            "ci95": [
+              0.10447908833379906,
+              0.3108097285354993
+            ],
+            "p_le_0": 0.0
+          },
+          "lgbm_all_minus_no_vulnerability": {
+            "value": 0.0004217839027744641,
+            "ci95": [
+              -0.02745904947444888,
+              0.028261860819050844
+            ],
+            "p_le_0": 0.485
+          }
+        },
+        "label_filtering": {
+          "model": "lgbm_all",
+          "n_training_cells_with_microsoft_coverage": 180,
+          "n_disagreeing_cells": 34,
+          "disagreement_by_city": {
+            "pereira": 15,
+            "cali": 19,
+            "quibdo": 0,
+            "istmina": 0,
+            "buenaventura": 0
+          },
+          "macro_auc": {
+            "all_labels": {
+              "value": 0.6265031835453879,
+              "ci95": [
+                0.5370915675599208,
+                0.712023347529565
+              ]
+            },
+            "agreement_filtered": {
+              "value": 0.5906209066934563,
+              "ci95": [
+                0.5041618811097082,
+                0.6779855788410141
+              ]
+            },
+            "random_removal_mean_prediction": {
+              "value": 0.6018664630593475,
+              "ci95": [
+                0.5172145652106092,
+                0.6842922859871063
+              ]
+            },
+            "random_removal_runs": {
+              "n": 20,
+              "min": 0.5903165207978602,
+              "max": 0.6166714867377581,
+              "mean": 0.6035594438245293,
+              "share_ge_filtered": 0.95
+            }
+          },
+          "differences": {
+            "filtered_minus_all": {
+              "value": -0.0358822768519315,
+              "ci95": [
+                -0.07475953803339887,
+                0.006249657121282024
+              ],
+              "p_le_0": 0.956
+            },
+            "filtered_minus_random": {
+              "value": -0.011245556365891174,
+              "ci95": [
+                -0.04065263938703546,
+                0.02045582515056192
+              ],
+              "p_le_0": 0.733
+            }
+          },
+          "per_city_auc": {
+            "all_labels": {
+              "buenaventura": {
+                "value": 0.5156028368794325,
+                "ci95": [
+                  0.38243014944769327,
+                  0.6296003846153846
+                ]
+              },
+              "cali": {
+                "value": 0.7524590163934426,
+                "ci95": [
+                  0.5803932178932178,
+                  0.9174972354193972
+                ]
+              },
+              "istmina": {
+                "value": 0.5151515151515151,
+                "ci95": [
+                  0.15481481481481482,
+                  0.875
+                ]
+              },
+              "pereira": {
+                "value": 0.7735449735449735,
+                "ci95": [
+                  0.6553120345973192,
+                  0.8677079061289588
+                ]
+              },
+              "quibdo": {
+                "value": 0.5757575757575758,
+                "ci95": [
+                  0.40673363095238096,
+                  0.76459375
+                ]
+              }
+            },
+            "agreement_filtered": {
+              "buenaventura": {
+                "value": 0.5343971631205674,
+                "ci95": [
+                  0.4288033243265372,
+                  0.6299044117647059
+                ]
+              },
+              "cali": {
+                "value": 0.7385245901639345,
+                "ci95": [
+                  0.5106936813186813,
+                  0.9034602645652702
+                ]
+              },
+              "istmina": {
+                "value": 0.40909090909090906,
+                "ci95": [
+                  0.12432795698924733,
+                  0.75
+                ]
+              },
+              "pereira": {
+                "value": 0.7121693121693122,
+                "ci95": [
+                  0.551108884343211,
+                  0.8246848220094805
+                ]
+              },
+              "quibdo": {
+                "value": 0.5589225589225589,
+                "ci95": [
+                  0.40598039215686277,
+                  0.7187574404761905
+                ]
+              }
+            }
+          }
+        }
+      },
+      "y_confirmed": {
+        "loco": {
+          "shaking": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std"
+            ],
+            "macro_auc": {
+              "value": 0.5408740813789809,
+              "ci95": [
+                0.43943202727914193,
+                0.6062371452264642
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.4653361344537815,
+                  "ci95": [
+                    0.33220588235294124,
+                    0.6083858286184973
+                  ]
+                },
+                "ap": {
+                  "value": 0.5267410514454711,
+                  "ci95": [
+                    0.41044777397531423,
+                    0.6739120957635824
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7813911472448059,
+                  "ci95": [
+                    0.6069990705999794,
+                    0.909927371080235
+                  ]
+                },
+                "ap": {
+                  "value": 0.27430857658713026,
+                  "ci95": [
+                    0.06687455922191736,
+                    0.5690803579577514
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.29545454545454547,
+                  "ci95": [
+                    0.0,
+                    0.49827586206896557
+                  ]
+                },
+                "ap": {
+                  "value": 0.1763766788766789,
+                  "ci95": [
+                    0.050517241379310344,
+                    0.40471764346764355
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.6728723404255319,
+                  "ci95": [
+                    0.5284671717171718,
+                    0.7770665503043322
+                  ]
+                },
+                "ap": {
+                  "value": 0.5804798779155825,
+                  "ci95": [
+                    0.36249379144327276,
+                    0.7704823972897268
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.48931623931623935,
+                  "ci95": [
+                    0.2999862637362638,
+                    0.6060015151515151
+                  ]
+                },
+                "ap": {
+                  "value": 0.33551126227231964,
+                  "ci95": [
+                    0.26711275556184444,
+                    0.558742308286951
+                  ]
+                }
+              }
+            }
+          },
+          "exposure": {
+            "features": [
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2"
+            ],
+            "macro_auc": {
+              "value": 0.5738906944972454,
+              "ci95": [
+                0.49909980078870514,
+                0.6591825987416217
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.6400560224089635,
+                  "ci95": [
+                    0.5142885894111744,
+                    0.7476984879279878
+                  ]
+                },
+                "ap": {
+                  "value": 0.6194646316938237,
+                  "ci95": [
+                    0.5015320903014767,
+                    0.7508086164139365
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.5763324299909666,
+                  "ci95": [
+                    0.35895962732919257,
+                    0.806338028169014
+                  ]
+                },
+                "ap": {
+                  "value": 0.2048619654300924,
+                  "ci95": [
+                    0.04338029636267157,
+                    0.5151845204484956
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5454545454545454,
+                  "ci95": [
+                    0.3846153846153846,
+                    0.7504901960784315
+                  ]
+                },
+                "ap": {
+                  "value": 0.24743867243867246,
+                  "ci95": [
+                    0.153255772005772,
+                    0.46
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.5691489361702128,
+                  "ci95": [
+                    0.4156604538860895,
+                    0.7031608644967379
+                  ]
+                },
+                "ap": {
+                  "value": 0.5491707720251142,
+                  "ci95": [
+                    0.390362690100875,
+                    0.7320895146339872
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5384615384615385,
+                  "ci95": [
+                    0.3884633351773311,
+                    0.6985694225682784
+                  ]
+                },
+                "ap": {
+                  "value": 0.2893618703271028,
+                  "ci95": [
+                    0.20167226449421669,
+                    0.563591641034145
+                  ]
+                }
+              }
+            }
+          },
+          "change": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.680089860416183,
+              "ci95": [
+                0.5905071688429081,
+                0.7641534754637609
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.5269607843137255,
+                  "ci95": [
+                    0.4032965265866208,
+                    0.6673718357354028
+                  ]
+                },
+                "ap": {
+                  "value": 0.5209493883923209,
+                  "ci95": [
+                    0.37767339440831244,
+                    0.7504572207596594
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.8102981029810298,
+                  "ci95": [
+                    0.5710163466212931,
+                    0.9664673970854164
+                  ]
+                },
+                "ap": {
+                  "value": 0.48197833610398555,
+                  "ci95": [
+                    0.13489205478642036,
+                    0.7977144565960355
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5075757575757576,
+                  "ci95": [
+                    0.1953177257525084,
+                    0.8098214285714287
+                  ]
+                },
+                "ap": {
+                  "value": 0.24806661795152846,
+                  "ci95": [
+                    0.07635732323232323,
+                    0.7876268115942031
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8611702127659575,
+                  "ci95": [
+                    0.7380504828098471,
+                    0.9403365072224721
+                  ]
+                },
+                "ap": {
+                  "value": 0.8838137431516464,
+                  "ci95": [
+                    0.7061017992795899,
+                    0.965522925322249
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6944444444444444,
+                  "ci95": [
+                    0.5884392156862746,
+                    0.7863784584980238
+                  ]
+                },
+                "ap": {
+                  "value": 0.38251137632930665,
+                  "ci95": [
+                    0.2629708986155429,
+                    0.6915494115447675
+                  ]
+                }
+              }
+            }
+          },
+          "shaking+exposure+change": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.6476014043876311,
+              "ci95": [
+                0.5497998498962522,
+                0.7222284127025345
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.49299719887955185,
+                  "ci95": [
+                    0.37213079676314975,
+                    0.6345080741626794
+                  ]
+                },
+                "ap": {
+                  "value": 0.4955522359079081,
+                  "ci95": [
+                    0.36097475102364146,
+                    0.7317746491304898
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.8012646793134598,
+                  "ci95": [
+                    0.6229960317460318,
+                    0.9790182312241135
+                  ]
+                },
+                "ap": {
+                  "value": 0.4290756356932828,
+                  "ci95": [
+                    0.12488620997805276,
+                    0.7965300324675324
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.4621212121212121,
+                  "ci95": [
+                    0.05806451612903244,
+                    0.7187755102040816
+                  ]
+                },
+                "ap": {
+                  "value": 0.26759661835748794,
+                  "ci95": [
+                    0.06926168194550547,
+                    0.7081392520522957
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8,
+                  "ci95": [
+                    0.6687137315270936,
+                    0.9011743886743887
+                  ]
+                },
+                "ap": {
+                  "value": 0.8254427829162959,
+                  "ci95": [
+                    0.6266577741419075,
+                    0.9375553085570902
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6816239316239316,
+                  "ci95": [
+                    0.5752236322030373,
+                    0.7818329124579124
+                  ]
+                },
+                "ap": {
+                  "value": 0.38199167837762005,
+                  "ci95": [
+                    0.2737810628544472,
+                    0.6824135225997574
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_all": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90",
+              "sdi"
+            ],
+            "macro_auc": {
+              "value": 0.6869872872463001,
+              "ci95": [
+                0.5961810705938368,
+                0.760824030711075
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.5217086834733894,
+                  "ci95": [
+                    0.4008440608980367,
+                    0.6435474644403215
+                  ]
+                },
+                "ap": {
+                  "value": 0.5554735787402763,
+                  "ci95": [
+                    0.3962932548848274,
+                    0.7427046739238353
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.8644986449864498,
+                  "ci95": [
+                    0.6249081542036179,
+                    0.982720323741007
+                  ]
+                },
+                "ap": {
+                  "value": 0.6643421120980728,
+                  "ci95": [
+                    0.328036481279405,
+                    0.8992142857142854
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5303030303030303,
+                  "ci95": [
+                    0.2222222222222222,
+                    0.6819696969696971
+                  ]
+                },
+                "ap": {
+                  "value": 0.35096153846153844,
+                  "ci95": [
+                    0.08324915824915825,
+                    0.718710668572757
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8132978723404255,
+                  "ci95": [
+                    0.6974550339366516,
+                    0.905580357142857
+                  ]
+                },
+                "ap": {
+                  "value": 0.8413080244422502,
+                  "ci95": [
+                    0.6661586300576942,
+                    0.9388503382175031
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.7051282051282051,
+                  "ci95": [
+                    0.4692098719272632,
+                    0.9213031045751634
+                  ]
+                },
+                "ap": {
+                  "value": 0.4207870599338659,
+                  "ci95": [
+                    0.21184722635531528,
+                    0.8902194741532976
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_no_vulnerability": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "macro_auc": {
+              "value": 0.6985590166058129,
+              "ci95": [
+                0.612647276330468,
+                0.7782202927680139
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.538515406162465,
+                  "ci95": [
+                    0.42481261848876045,
+                    0.6521145470530388
+                  ]
+                },
+                "ap": {
+                  "value": 0.5893520166806704,
+                  "ci95": [
+                    0.4369099341495084,
+                    0.7560688689896873
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.8247515808491418,
+                  "ci95": [
+                    0.5486502659574468,
+                    0.9703015734265735
+                  ]
+                },
+                "ap": {
+                  "value": 0.5827145641882484,
+                  "ci95": [
+                    0.2500618559068402,
+                    0.8501600857734397
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5833333333333333,
+                  "ci95": [
+                    0.36127240143369177,
+                    0.7694318753142282
+                  ]
+                },
+                "ap": {
+                  "value": 0.3458208458208458,
+                  "ci95": [
+                    0.09808612440191387,
+                    0.7339729225023344
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.8154255319148936,
+                  "ci95": [
+                    0.7021091946852972,
+                    0.9190886699507388
+                  ]
+                },
+                "ap": {
+                  "value": 0.8422394825117735,
+                  "ci95": [
+                    0.666419269405236,
+                    0.952315677775046
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.7307692307692308,
+                  "ci95": [
+                    0.4964235055724417,
+                    0.916394927536232
+                  ]
+                },
+                "ap": {
+                  "value": 0.5824210006902315,
+                  "ci95": [
+                    0.32931916481210083,
+                    0.8996173128342243
+                  ]
+                }
+              }
+            }
+          },
+          "control_sar_placebo": {
+            "features": [
+              "placebo_s1_vv_lr_mean",
+              "placebo_s1_vv_lr_p10",
+              "placebo_s1_vv_lr_p90",
+              "placebo_s1_vv_lr_frac_change",
+              "placebo_s1_vv_absz_mean",
+              "placebo_s1_vh_lr_mean",
+              "placebo_s1_vh_lr_p10",
+              "placebo_s1_vh_lr_p90",
+              "placebo_s1_vh_lr_frac_change",
+              "placebo_s1_vh_absz_mean"
+            ],
+            "macro_auc": {
+              "value": 0.4548395384103129,
+              "ci95": [
+                0.38106003816165673,
+                0.542770359221269
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.41876750700280113,
+                  "ci95": [
+                    0.2757678067751016,
+                    0.5580225294486765
+                  ]
+                },
+                "ap": {
+                  "value": 0.4642630561304945,
+                  "ci95": [
+                    0.36560178258252435,
+                    0.5983818592101326
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.46883468834688347,
+                  "ci95": [
+                    0.3066785442625326,
+                    0.6030335968379447
+                  ]
+                },
+                "ap": {
+                  "value": 0.06568994188655189,
+                  "ci95": [
+                    0.027614959614085183,
+                    0.1354906932144237
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.5530303030303031,
+                  "ci95": [
+                    0.37996296296296295,
+                    0.8825234441602728
+                  ]
+                },
+                "ap": {
+                  "value": 0.3729120215533259,
+                  "ci95": [
+                    0.11099206349206349,
+                    0.8383000927643786
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.32074468085106383,
+                  "ci95": [
+                    0.20323301508905653,
+                    0.4958283613445378
+                  ]
+                },
+                "ap": {
+                  "value": 0.38839541708393177,
+                  "ci95": [
+                    0.27317705206229603,
+                    0.5615645699950953
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.5128205128205129,
+                  "ci95": [
+                    0.26149688149688144,
+                    0.69435817805383
+                  ]
+                },
+                "ap": {
+                  "value": 0.4334601733547558,
+                  "ci95": [
+                    0.2059633291422603,
+                    0.7277243151387889
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "pooled_block_cv": {
+          "shaking": {
+            "macro_auc": {
+              "value": 0.4612802223898411,
+              "ci95": [
+                0.3601306332560914,
+                0.546663824846534
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.4065126050420168,
+                  "ci95": [
+                    0.2823556444487675,
+                    0.5332677099946838
+                  ]
+                },
+                "ap": {
+                  "value": 0.45934140921107475,
+                  "ci95": [
+                    0.3637846973102247,
+                    0.6201210228884086
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.6630532971996386,
+                  "ci95": [
+                    0.47942450061917835,
+                    0.833348880597015
+                  ]
+                },
+                "ap": {
+                  "value": 0.1489512226721529,
+                  "ci95": [
+                    0.0437847534586353,
+                    0.29777361080395237
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.40151515151515155,
+                  "ci95": [
+                    0.0,
+                    0.6666666666666666
+                  ]
+                },
+                "ap": {
+                  "value": 0.20135756056808687,
+                  "ci95": [
+                    0.0669345238095238,
+                    0.5267638225971562
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.4101063829787234,
+                  "ci95": [
+                    0.25753721806913293,
+                    0.5823310327883499
+                  ]
+                },
+                "ap": {
+                  "value": 0.42115914316872527,
+                  "ci95": [
+                    0.34382176811714615,
+                    0.5841509852834519
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.42521367521367526,
+                  "ci95": [
+                    0.27193437157471684,
+                    0.5601870293571974
+                  ]
+                },
+                "ap": {
+                  "value": 0.3587792723712794,
+                  "ci95": [
+                    0.24192423859991002,
+                    0.5656024669952782
+                  ]
+                }
+              }
+            }
+          },
+          "lgbm_all": {
+            "macro_auc": {
+              "value": 0.6989598092482796,
+              "ci95": [
+                0.5915338218749693,
+                0.7853753555246373
+              ]
+            },
+            "per_city": {
+              "buenaventura": {
+                "n": 107,
+                "n_positive": 56,
+                "n_blocks": 24,
+                "auc": {
+                  "value": 0.6390056022408964,
+                  "ci95": [
+                    0.5127755369195454,
+                    0.7563987516333258
+                  ]
+                },
+                "ap": {
+                  "value": 0.7032200939525485,
+                  "ci95": [
+                    0.5746744899088823,
+                    0.831541289121401
+                  ]
+                }
+              },
+              "cali": {
+                "n": 132,
+                "n_positive": 9,
+                "n_blocks": 32,
+                "auc": {
+                  "value": 0.7994579945799457,
+                  "ci95": [
+                    0.5092624223602485,
+                    0.9832022611676249
+                  ]
+                },
+                "ap": {
+                  "value": 0.5421098811058918,
+                  "ci95": [
+                    0.26450348968812876,
+                    0.8040167297979798
+                  ]
+                }
+              },
+              "istmina": {
+                "n": 28,
+                "n_positive": 6,
+                "n_blocks": 8,
+                "auc": {
+                  "value": 0.553030303030303,
+                  "ci95": [
+                    0.21739130434782605,
+                    0.8237851662404092
+                  ]
+                },
+                "ap": {
+                  "value": 0.35912698412698413,
+                  "ci95": [
+                    0.07631578947368421,
+                    0.7336553945249598
+                  ]
+                }
+              },
+              "pereira": {
+                "n": 87,
+                "n_positive": 40,
+                "n_blocks": 15,
+                "auc": {
+                  "value": 0.851595744680851,
+                  "ci95": [
+                    0.748546893513987,
+                    0.926776633613018
+                  ]
+                },
+                "ap": {
+                  "value": 0.8724420110215347,
+                  "ci95": [
+                    0.6965350435828164,
+                    0.9555774153428461
+                  ]
+                }
+              },
+              "quibdo": {
+                "n": 49,
+                "n_positive": 13,
+                "n_blocks": 11,
+                "auc": {
+                  "value": 0.6517094017094017,
+                  "ci95": [
+                    0.38245673076923076,
+                    0.8571677740863787
+                  ]
+                },
+                "ap": {
+                  "value": 0.3796175348241972,
+                  "ci95": [
+                    0.19345465944730653,
+                    0.7471494635181782
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "loco_differences": {
+          "lgbm_all_minus_shaking": {
+            "value": 0.14611320586731918,
+            "ci95": [
+              0.06561349497846578,
+              0.2607223537320124
+            ],
+            "p_le_0": 0.0
+          },
+          "change_minus_placebo": {
+            "value": 0.22525032200587009,
+            "ci95": [
+              0.10301420418239522,
+              0.3316272992765482
+            ],
+            "p_le_0": 0.0
+          },
+          "lgbm_all_minus_no_vulnerability": {
+            "value": -0.011571729359512894,
+            "ci95": [
+              -0.050732834051080346,
+              0.011956566772337774
+            ],
+            "p_le_0": 0.853
+          }
+        },
+        "label_filtering": {
+          "model": "lgbm_all",
+          "n_training_cells_with_microsoft_coverage": 180,
+          "n_disagreeing_cells": 33,
+          "disagreement_by_city": {
+            "pereira": 15,
+            "cali": 18,
+            "quibdo": 0,
+            "istmina": 0,
+            "buenaventura": 0
+          },
+          "macro_auc": {
+            "all_labels": {
+              "value": 0.6869872872463001,
+              "ci95": [
+                0.5961810705938368,
+                0.760824030711075
+              ]
+            },
+            "agreement_filtered": {
+              "value": 0.6835972653644133,
+              "ci95": [
+                0.5894171591219464,
+                0.7532914730219419
+              ]
+            },
+            "random_removal_mean_prediction": {
+              "value": 0.6768226746418999,
+              "ci95": [
+                0.5747773048373915,
+                0.7546377831881595
+              ]
+            },
+            "random_removal_runs": {
+              "n": 20,
+              "min": 0.6471551783844588,
+              "max": 0.696477838238881,
+              "mean": 0.6743417801255877,
+              "share_ge_filtered": 0.1
+            }
+          },
+          "differences": {
+            "filtered_minus_all": {
+              "value": -0.0033900218818866843,
+              "ci95": [
+                -0.04551033327393119,
+                0.042072200244734466
+              ],
+              "p_le_0": 0.547
+            },
+            "filtered_minus_random": {
+              "value": 0.006774590722513407,
+              "ci95": [
+                -0.031446484074880675,
+                0.04651686113489068
+              ],
+              "p_le_0": 0.35
+            }
+          },
+          "per_city_auc": {
+            "all_labels": {
+              "buenaventura": {
+                "value": 0.5217086834733894,
+                "ci95": [
+                  0.4008440608980367,
+                  0.6435474644403215
+                ]
+              },
+              "cali": {
+                "value": 0.8644986449864498,
+                "ci95": [
+                  0.6249081542036179,
+                  0.982720323741007
+                ]
+              },
+              "istmina": {
+                "value": 0.5303030303030303,
+                "ci95": [
+                  0.2222222222222222,
+                  0.6819696969696971
+                ]
+              },
+              "pereira": {
+                "value": 0.8132978723404255,
+                "ci95": [
+                  0.6974550339366516,
+                  0.905580357142857
+                ]
+              },
+              "quibdo": {
+                "value": 0.7051282051282051,
+                "ci95": [
+                  0.4692098719272632,
+                  0.9213031045751634
+                ]
+              }
+            },
+            "agreement_filtered": {
+              "buenaventura": {
+                "value": 0.5542717086834734,
+                "ci95": [
+                  0.44515812607204114,
+                  0.6671953212179179
+                ]
+              },
+              "cali": {
+                "value": 0.8644986449864498,
+                "ci95": [
+                  0.6878934411816423,
+                  0.9941022006111176
+                ]
+              },
+              "istmina": {
+                "value": 0.553030303030303,
+                "ci95": [
+                  0.23761904761904762,
+                  0.7166666666666667
+                ]
+              },
+              "pereira": {
+                "value": 0.7175531914893617,
+                "ci95": [
+                  0.5525350526785823,
+                  0.8385875350140056
+                ]
+              },
+              "quibdo": {
+                "value": 0.7286324786324787,
+                "ci95": [
+                  0.48141025641025637,
+                  0.9250542717086835
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
