@@ -1,0 +1,47 @@
+[project]
+name = "replica-pipeline"
+version = "0.1.0"
+description = "Réplica pipeline: uncertainty-aware earthquake damage prioritization (research prototype, not for operational use)"
+readme = "README.md"
+authors = [{ name = "Nicolás Béjar" }]
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "geopandas>=1.2.0",
+    "h3>=4.5.1",
+    "lightgbm>=4.7.0",
+    "mapie>=1.6.0",
+    "numpy>=2.4.6",
+    "odc-stac>=0.5.3",
+    "pandas>=3.1.2",
+    "planetary-computer>=1.0.0",
+    "pyarrow>=26.0.1",
+    "pyogrio>=0.13.0",
+    "pyproj>=3.7.2",
+    "pystac-client>=0.9.1",
+    "pyyaml>=6.0.4",
+    "rasterio>=1.4.4",
+    "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "shap>=0.51.0",
+    "shapely>=2.2.0",
+    "xarray>=2026.9.0",
+]
+
+[project.scripts]
+replica = "replica_pipeline.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.0.261029",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+    "types-requests>=2.33.0.20261030",
+]

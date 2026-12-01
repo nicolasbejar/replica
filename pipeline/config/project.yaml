@@ -1,0 +1,95 @@
+# Réplica pipeline configuration. Research prototype, not for operational use.
+# Every source listed here is documented in docs/DATA_SOURCES.md.
+
+event:
+  usgs_id: us6000tjl2
+  time_utc: "2026-08-10T12:34:28Z"
+  epicenter: [-76.2558, 4.8601]
+  shakemap:
+    version: 11
+    base_url: https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download
+
+cems:
+  activation: EMSR916
+  bundle_url: https://rapidmapping.emergency.copernicus.eu/backend/EMSR916/EMSR916_products.zip
+  bundle_sha256: 74443689a50e62d6f744b534ceb7fb1f1421a7dbef3219eb78055f548346052e
+
+microsoft:
+  stac_api: https://planetarycomputer.microsoft.com/api/stac/v1
+  collection: predicted-damage-colombia-2026
+
+zenodo:
+  record: 22015938
+  url: https://zenodo.org/records/22015938/files/EMSR916_Zenodo_FINAL_DOI.zip?download=1
+  sha256: 7b51fca0f66e55893c4e25549628a22585cb745388c8403373b01a40ea6d0a57
+  csv: EMSR916_Zenodo_FINAL/data/EMSR916_buildings_ShakeMap_DANE.csv
+
+overture:
+  release: 2026-10-21.0
+  bucket: overturemaps-us-west-2
+  region: us-west-2
+
+grid:
+  h3_resolution: 9
+  # A cell counts as "labelled" only if at least this share of its area was analysed by Copernicus.
+  min_analysed_fraction: 0.5
+  # UTM 18N covers all study cities; used for metric operations.
+  metric_crs: EPSG:32618
+
+sentinel1:
+  collection: sentinel-1-rtc
+  orbits: [48, 142]
+  pre_window_days: 60
+  post_window_days: 35
+  n_pre: 4
+  n_post: 3
+  resolution_m: 10
+
+sentinel2:
+  collection: sentinel-2-l2a
+  pre_window_days: 75
+  post_window_days: 40
+  max_scene_cloud: 80
+  resolution_m: 10
+  # Scene classification classes kept as clear: vegetation, bare soil, water, unclassified.
+  clear_scl: [4, 5, 6, 7]
+
+evaluation:
+  spatial_block_km: 1.0
+  n_folds: 5
+  seed: 2026
+  # Negative control: pretend the event happened this many days earlier (all scenes pre-event).
+  placebo_shift_days: 36
+
+cities:
+  pereira:
+    name: Pereira
+    department: Risaralda
+    cems_products: [EMSR916_AOI02_GRA_PRODUCT_v1]
+    zenodo_aois: [AOI02]
+    ms_item: pereira-2026-08-12
+  cali:
+    name: Cali
+    department: Valle del Cauca
+    cems_products: [EMSR916_AOI01_GRA_PRODUCT_v2, EMSR916_AOI03_GRA_PRODUCT_v1]
+    zenodo_aois: [AOI01, AOI03]
+    ms_item: cali-2026-08-10
+  quibdo:
+    name: Quibdó
+    department: Chocó
+    cems_products: [EMSR916_AOI04_GRA_PRODUCT_v1]
+    zenodo_aois: [AOI04]
+    ms_item: null
+  istmina:
+    name: Istmina
+    department: Chocó
+    cems_products: [EMSR916_AOI05_GRA_PRODUCT_v1]
+    zenodo_aois: [AOI05]
+    ms_item: null
+  buenaventura:
+    name: Buenaventura
+    department: Valle del Cauca
+    # The monitoring product (v2) supersedes the first grading of the same AOI.
+    cems_products: [EMSR916_AOI06_GRA_MONIT01_v2]
+    zenodo_aois: [AOI06]
+    ms_item: null
