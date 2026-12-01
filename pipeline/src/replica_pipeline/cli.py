@@ -78,12 +78,27 @@ STEPS = {
 }
 
 
+def run_multicity_step() -> None:
+    from .export import export_city, export_multicity
+    from .multicity import run_multicity
+    from .report import update_readme_multicity
+
+    run_multicity()
+    export_multicity()
+    for city in load_config()["cities"]:
+        export_city(city)
+    update_readme_multicity()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Réplica pipeline (research prototype).")
-    parser.add_argument("step", choices=[*STEPS, "all"])
+    parser.add_argument("step", choices=[*STEPS, "all", "multicity"])
     parser.add_argument("--city", default="pereira", choices=sorted(load_config()["cities"]))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    if args.step == "multicity":
+        run_multicity_step()
+        return
     steps = list(STEPS) if args.step == "all" else [args.step]
     for s in steps:
         logging.info("=== %s (%s)", s, args.city)

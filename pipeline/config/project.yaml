@@ -60,6 +60,9 @@ evaluation:
   seed: 2026
   # Negative control: pretend the event happened this many days earlier (all scenes pre-event).
   placebo_shift_days: 36
+  n_boot_multicity: 1000
+  # Label-filtering control: random removals of the same size, repeated.
+  n_random_removal: 20
 
 cities:
   pereira:

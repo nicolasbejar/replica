@@ -99,10 +99,22 @@ def export_city(city: str) -> None:
     out = paths.web / city
     out.mkdir(parents=True, exist_ok=True)
     t = F.load_city_table(city)
-    oof = pd.read_parquet(paths.interim / f"{city}_oof.parquet")
-    keep = {c: c.replace("__y_any", "") for c in oof.columns if c.endswith("__y_any")}
-    t = t.merge(oof[["h3", *keep]].rename(columns=keep), on="h3", how="left")
-    score_cols = list(keep.values())
+    score_cols: list[str] = []
+    oof_path = paths.interim / f"{city}_oof.parquet"
+    if oof_path.exists():  # single-city baselines (Milestone 1; Pereira)
+        oof = pd.read_parquet(oof_path)
+        keep = {c: c.replace("__y_any", "") for c in oof.columns if c.endswith("__y_any")}
+        t = t.merge(oof[["h3", *keep]].rename(columns=keep), on="h3", how="left")
+        score_cols = list(keep.values())
+    multi = paths.interim / "multicity_all_cells.parquet"
+    if multi.exists():
+        mc = pd.read_parquet(multi)
+        mc = mc[mc["city"] == city][["h3", "loco_lgbm_all__y_any", "loco_lgbm_all__y_confirmed"]]
+        mc = mc.rename(
+            columns={"loco_lgbm_all__y_any": "p_loco_lgbm", "loco_lgbm_all__y_confirmed": "p_loco_lgbm_confirmed"}
+        )
+        t = t.merge(mc, on="h3", how="left")
+        score_cols += ["p_loco_lgbm", "p_loco_lgbm_confirmed"]
 
     features = []
     for _, row in t.iterrows():
@@ -123,7 +135,8 @@ def export_city(city: str) -> None:
     }
     (out / "cells.geojson").write_text(json.dumps(fc, separators=(",", ":")))
 
-    metrics = json.loads((paths.interim / f"{city}_metrics.json").read_text())
+    metrics_path = paths.interim / f"{city}_metrics.json"
+    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else None
     sar_prov = json.loads((paths.interim / f"{city}_sar_provenance.json").read_text())
     opt_path = paths.interim / f"{city}_optical_provenance.json"
     report = {
@@ -149,3 +162,14 @@ def summarize(t: pd.DataFrame) -> dict[str, Any]:
         "n_buildings_analysed": int(t["n_buildings_analysed"].sum()),
         "mmi_range": [_clean(t["mmi"].min(), 2), _clean(t["mmi"].max(), 2)],
     }
+
+
+def export_multicity() -> None:
+    paths = get_paths()
+    out = paths.web / "multicity"
+    out.mkdir(parents=True, exist_ok=True)
+    metrics = json.loads((paths.interim / "multicity_metrics.json").read_text())
+    meta = _meta("all")
+    meta["city"] = sorted(load_config()["cities"])
+    report = {"meta": meta, "metrics": metrics}
+    (out / "metrics.json").write_text(json.dumps(report, indent=2, default=_clean, allow_nan=False))
