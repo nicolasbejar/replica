@@ -34,6 +34,26 @@ jobs:
         # Data-dependent integration tests skip automatically when data/ is absent.
         run: uv run pytest -q
 
+  web:
+    name: Web (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Includes contract tests that read the real pipeline outputs in web/public/data.
+      - run: npm test
+      - run: npm run build
+
   outputs:
     name: Published outputs are well-formed
     runs-on: ubuntu-latest

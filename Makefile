@@ -4,7 +4,7 @@
 CITY ?= pereira
 UV := cd pipeline && uv run
 
-.PHONY: help setup fetch run pereira all-cities multicity web-data test lint format typecheck check clean-interim
+.PHONY: help setup fetch run pereira all-cities multicity web-data web-check test lint format typecheck check clean-interim
 
 help:
 	@echo "setup      install the pipeline environment (uv)"
@@ -14,6 +14,7 @@ help:
 	@echo "all-cities per-city tables for every labelled city (M2 inputs)"
 	@echo "multicity  leave-one-city-out evaluation, label filtering, exports (M2)"
 	@echo "web-data   map layers, imagery and index.json for the website (M3)"
+	@echo "web-check  website lint, typecheck, tests and build"
 	@echo "check      lint + typecheck + tests"
 
 setup:
@@ -37,6 +38,9 @@ multicity: all-cities
 
 web-data:
 	$(UV) replica web
+
+web-check:
+	cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 
 test:
 	$(UV) pytest -q

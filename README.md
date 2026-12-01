@@ -18,6 +18,8 @@ Réplica ("aftershock") is the rebuild, organized around three questions:
 2. **Noisy labels**: how do we learn reliable damage signals when labels are scarce and noisy?
 3. **Trust**: how do we show what the model knows and what it does not?
 
+![Explorer: Pereira, cells coloured by the out-of-city damage score, Copernicus graded buildings and the selected cell's details](docs/img/explorer.jpg)
+
 ## Status
 
 | Milestone | State |
@@ -25,7 +27,7 @@ Réplica ("aftershock") is the rebuild, organized around three questions:
 | M0 Verify every data source and license | ✅ [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) |
 | M1 One municipality (Pereira) end to end with real data | ✅ |
 | M2 All labelled cities, LightGBM, leave-one-city-out validation, label-agreement filtering | ✅ |
-| M3 Web explorer on real outputs | ⏳ |
+| M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ runs locally; public deployment in M5 |
 | M4 Calibration, conformal intervals, fairness audit, SHAP | ⏳ |
 | M5 Polish, deployment | ⏳ |
 
@@ -157,6 +159,55 @@ Label-agreement filtering (33 of 180 Microsoft-covered cells disagree with Coper
 - The Microsoft AI for Good predictions are a **baseline and a second noisy label**, with credit.
   They cover only Cali and Pereira and were produced from post-event imagery only.
 
+## The website (Milestone 3)
+
+| Landing | Before/after swipe | Mobile, Spanish |
+|---|---|---|
+| ![Landing page with key numbers computed from outputs](docs/img/landing.jpg) | ![Sentinel-2 before/after swipe over Pereira](docs/img/swipe.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
+
+Three pages: a short story with three key numbers, the explorer, and methods & data. Every
+number and layer comes from `web/public/data`, written by the pipeline; the browser computes
+nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
+pipeline change that breaks the UI fails the build.
+
+Explorer features: cells coloured by out-of-city damage score, shaking (MMI), service
+deprivation or radar change; overlays for Copernicus graded buildings, Microsoft AI for Good
+predictions, the analysed area and MMI contours; Sentinel-2 before/after (and a swipe) and the
+Sentinel-1 change image; a cell panel with every value and the sources behind it; `N` / `P` to
+step through cells by score; English/Spanish; layout for phones.
+
+**Frontend decisions, briefly**
+
+- **Vite + React + TypeScript.** Vite bundles to plain static files that GitHub Pages can host;
+  no server and no API keys.
+- **MapLibre GL** (open source, WebGL) with the keyless **OpenFreeMap** dark basemap. If the
+  basemap is unreachable the map falls back to a plain background and data layers still work.
+- **No deck.gl or PMTiles yet.** About 600 hexagons and 3 MB of data render fine with MapLibre's
+  own layers and GeoJSON; both would add weight without benefit at this size. PMTiles becomes
+  worthwhile if the pipeline grows to many more cities.
+- **Imagery is pre-rendered by the pipeline** as small WebP files with known bounds, instead of
+  streaming tiles from a live service: reproducible, and no runtime dependency on a tile API.
+- **Hash routing** (`#/explorer?city=…`), because GitHub Pages cannot route arbitrary paths to a
+  single-page app; every explorer state is a shareable URL.
+- **Colour:** cividis for the score and viridis for other magnitudes (perceptually uniform,
+  colour-blind safe), fixed domains so colours compare across cities; the point colours were
+  checked with a colour-vision validator, and grade is also encoded by size.
+- Two MapLibre 6 pitfalls are documented in code: its worker module must be registered with
+  `setWorkerUrl`, and `.maplibregl-map` forces `position: relative`, so its container needs an
+  explicit size.
+
+Run it locally (needs Node 22):
+
+```bash
+cd web && npm ci
+```
+
+```bash
+npm run dev
+```
+
+Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
 ## Architecture
 
 ```mermaid
@@ -182,7 +233,7 @@ flowchart LR
   S1 --> SAR
   S2 --> OPT
   X --> W[web/public/data<br/>GeoJSON + metrics.json]
-  W --> SITE[web/ static site<br/>GitHub Pages - M3]
+  W --> SITE[web/ static site<br/>Vite + React + MapLibre]
 ```
 
 ## Method (decisions so far)
@@ -223,6 +274,12 @@ Milestone 2 (all five cities, ~20 minutes):
 make multicity
 ```
 
+Website layers and imagery (needs the Milestone 2 outputs, ~3 minutes):
+
+```bash
+make web-data
+```
+
 ```bash
 make check
 ```
@@ -244,6 +301,7 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
   a few collapsed buildings may already be missing.
 - **ShakeMap resolution is ~1 km**, so shaking varies little within one city; its value is mostly
   across cities.
+- The site loads its basemap from OpenFreeMap at runtime (the only external request).
 - Scores in `cells.geojson` (`p_*`, including `p_loco_lgbm` from a model trained only on the
   other cities) are uncalibrated scores, not probabilities. Calibration and conformal intervals
   are Milestone 4.
