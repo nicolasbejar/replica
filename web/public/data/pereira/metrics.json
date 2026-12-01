@@ -1,0 +1,1134 @@
+{
+  "meta": {
+    "disclaimer": "Research prototype. Not for operational use.",
+    "city": "pereira",
+    "generated_utc": "2026-12-01T08:40:08+00:00",
+    "pipeline_commit": "1d68941",
+    "config": {
+      "grid": {
+        "h3_resolution": 9,
+        "min_analysed_fraction": 0.5,
+        "metric_crs": "EPSG:32618"
+      },
+      "sentinel1": {
+        "collection": "sentinel-1-rtc",
+        "orbits": [
+          48,
+          142
+        ],
+        "pre_window_days": 60,
+        "post_window_days": 35,
+        "n_pre": 4,
+        "n_post": 3,
+        "resolution_m": 10
+      },
+      "sentinel2": {
+        "collection": "sentinel-2-l2a",
+        "pre_window_days": 75,
+        "post_window_days": 40,
+        "max_scene_cloud": 80,
+        "resolution_m": 10,
+        "clear_scl": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "evaluation": {
+        "spatial_block_km": 1.0,
+        "n_folds": 5,
+        "seed": 2026,
+        "placebo_shift_days": 36
+      }
+    },
+    "inputs": {
+      "cems/EMSR916_products.zip": {
+        "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR916/EMSR916_products.zip",
+        "sha256": "74443689a50e62d6f744b534ceb7fb1f1421a7dbef3219eb78055f548346052e"
+      },
+      "ms/pereira-2026-08-12_overture-buildings.gpkg": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_overture_buildings_with_predictions.gpkg",
+        "sha256": "d5930da99b0a933dd65fa82e5a06c3e219adf09190822f92d173abe6f477504e"
+      },
+      "ms/pereira-2026-08-12_valid-area-mask.geojson": {
+        "url": "https://ai4edataeuwest.blob.core.windows.net/ai4good/colombia2026/pereira/2026-08-12/vantor_8-12_pereira_valid_area_mask.geojson",
+        "sha256": "505fec88d99b9709a462d55c914ba8c552f0424c8b1eb8a896aafe6313538440"
+      },
+      "overture/pereira_2026-10-21.0.parquet": {
+        "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
+        "sha256": "069c2878fe59647dffef1b50bc3e1133bc2df47330d5f7d7a3312e59b30f4487"
+      },
+      "usgs/grid.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/grid.xml",
+        "sha256": "8517b87f8aa7843ffa31c8a856424399428cc152c5f314531ffc69028bef8a41"
+      },
+      "usgs/uncertainty.xml": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/uncertainty.xml",
+        "sha256": "49c6cd52eadcad26379f4f9340365e2146715851d1c73ca774f06a67b29e6f04"
+      },
+      "zenodo/z.zip": {
+        "url": "https://zenodo.org/records/22015938/files/EMSR916_Zenodo_FINAL_DOI.zip",
+        "sha256": "7b51fca0f66e55893c4e25549628a22585cb745388c8403373b01a40ea6d0a57"
+      }
+    },
+    "attribution": [
+      "Copernicus Emergency Management Service (\u00a9 2026 European Union), EMSR916.",
+      "U.S. Geological Survey, ShakeMap us6000tjl2 (version 11).",
+      "Microsoft AI for Good Lab, Predicted Building Damage: Colombia Earthquake 2026, via Microsoft Planetary Computer (CC BY 4.0).",
+      "Contains modified Copernicus Sentinel data 2026; Sentinel-1 RTC and Sentinel-2 L2A via Microsoft Planetary Computer.",
+      "Building footprints \u00a9 Overture Maps Foundation, OpenStreetMap contributors, Microsoft, Google (ODbL).",
+      "Census-block indicators: DANE CNPV 2018, via Mestre Carrillo et al., Zenodo doi:10.5281/zenodo.22015938 (CC BY 4.0 / ODbL)."
+    ]
+  },
+  "metrics": {
+    "city": "pereira",
+    "unit": "H3 resolution 9",
+    "n_cells_total": 112,
+    "n_labelled": 87,
+    "n_blocks": 15,
+    "spatial_block_km": 1.0,
+    "labels": {
+      "y_any": {
+        "prevalence": 0.5172413793103449,
+        "n_positive": 45,
+        "models": {
+          "shaking": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7042328042328042,
+              "ci95": [
+                0.5471598166837307,
+                0.8368773096821875
+              ]
+            },
+            "ap": {
+              "value": 0.7681747735566643,
+              "ci95": [
+                0.5828989828827671,
+                0.895726609927333
+              ]
+            },
+            "brier": 0.23974282849720754
+          },
+          "exposure": {
+            "features": [
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.5328042328042328,
+              "ci95": [
+                0.4142179912931852,
+                0.6654075276575276
+              ]
+            },
+            "ap": {
+              "value": 0.5686242998863315,
+              "ci95": [
+                0.4545225776593595,
+                0.7473341033723672
+              ]
+            },
+            "brier": 0.2672166278274728
+          },
+          "change": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8142857142857143,
+              "ci95": [
+                0.6762356418918919,
+                0.9149564946547704
+              ]
+            },
+            "ap": {
+              "value": 0.8769093419705342,
+              "ci95": [
+                0.7108838201392695,
+                0.9543778370274485
+              ]
+            },
+            "brier": 0.1686481822673767
+          },
+          "sar": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8343915343915345,
+              "ci95": [
+                0.693993864685354,
+                0.9314483641182248
+              ]
+            },
+            "ap": {
+              "value": 0.8873658702168976,
+              "ci95": [
+                0.7189404136691494,
+                0.9633371197665068
+              ]
+            },
+            "brier": 0.15547363143225718
+          },
+          "optical": {
+            "features": [
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7481481481481482,
+              "ci95": [
+                0.5979967654515255,
+                0.8643955254515598
+              ]
+            },
+            "ap": {
+              "value": 0.8067074526229348,
+              "ci95": [
+                0.5988891154437922,
+                0.9223190669945787
+              ]
+            },
+            "brier": 0.21286091474570265
+          },
+          "shaking+exposure+change": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7947089947089947,
+              "ci95": [
+                0.6577436903571791,
+                0.8974189346839991
+              ]
+            },
+            "ap": {
+              "value": 0.8632954739735544,
+              "ci95": [
+                0.6859933220025112,
+                0.9459371963478981
+              ]
+            },
+            "brier": 0.18680241465249656
+          },
+          "control_location_only": {
+            "features": [
+              "lon",
+              "lat"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.5544973544973546,
+              "ci95": [
+                0.42130673329555407,
+                0.7098794846670686
+              ]
+            },
+            "ap": {
+              "value": 0.5379416210001062,
+              "ci95": [
+                0.43984231932324197,
+                0.6510692234051695
+              ]
+            },
+            "brier": 0.2747166688370227
+          },
+          "control_sar_placebo": {
+            "features": [
+              "placebo_s1_vv_lr_mean",
+              "placebo_s1_vv_lr_p10",
+              "placebo_s1_vv_lr_p90",
+              "placebo_s1_vv_lr_frac_change",
+              "placebo_s1_vv_absz_mean",
+              "placebo_s1_vh_lr_mean",
+              "placebo_s1_vh_lr_p10",
+              "placebo_s1_vh_lr_p90",
+              "placebo_s1_vh_lr_frac_change",
+              "placebo_s1_vh_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.5671957671957673,
+              "ci95": [
+                0.4473684210526316,
+                0.6650412848066055
+              ]
+            },
+            "ap": {
+              "value": 0.5962423924280504,
+              "ci95": [
+                0.43656810881699903,
+                0.7408937462065209
+              ]
+            },
+            "brier": 0.2680664626768779
+          },
+          "mmi_raw": {
+            "features": [
+              "mmi"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7031746031746031,
+              "ci95": [
+                0.58341548702393,
+                0.7979637592137588
+              ]
+            },
+            "ap": {
+              "value": 0.7313145701597618,
+              "ci95": [
+                0.5606914379338767,
+                0.8460787337862796
+              ]
+            }
+          },
+          "n_buildings_raw": {
+            "features": [
+              "n_buildings"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.6047619047619048,
+              "ci95": [
+                0.43876661312673215,
+                0.7525356257936312
+              ]
+            },
+            "ap": {
+              "value": 0.6402725811374393,
+              "ci95": [
+                0.484597206239726,
+                0.8254006228055267
+              ]
+            }
+          },
+          "s1_vv_absz_raw": {
+            "features": [
+              "s1_vv_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8042328042328043,
+              "ci95": [
+                0.6585122463619595,
+                0.905775746592073
+              ]
+            },
+            "ap": {
+              "value": 0.8703733867382458,
+              "ci95": [
+                0.7015914833614741,
+                0.950778519571885
+              ]
+            }
+          },
+          "control_placebo_s1_vv_absz_raw": {
+            "features": [
+              "placebo_s1_vv_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.6476190476190476,
+              "ci95": [
+                0.5526297099282296,
+                0.7372965994573929
+              ]
+            },
+            "ap": {
+              "value": 0.6667542017564654,
+              "ci95": [
+                0.5189772232346306,
+                0.7903640500871882
+              ]
+            }
+          }
+        },
+        "paired_auc_differences": {
+          "sar_vs_placebo": {
+            "diff": 0.2671957671957672,
+            "ci95": [
+              0.15718861408199647,
+              0.3860411764705882
+            ],
+            "p_diff_le_0": 0.0
+          },
+          "change_vs_shaking": {
+            "diff": 0.11005291005291007,
+            "ci95": [
+              -0.0017039508110936184,
+              0.192785386579881
+            ],
+            "p_diff_le_0": 0.0285
+          },
+          "combined_vs_shaking": {
+            "diff": 0.09047619047619049,
+            "ci95": [
+              -0.006717687074830017,
+              0.15191421464917704
+            ],
+            "p_diff_le_0": 0.033
+          }
+        },
+        "microsoft_subset": {
+          "n_cells_full_coverage": 48,
+          "microsoft_n_damaged_raw": {
+            "n": 48,
+            "auc": {
+              "value": 0.7277777777777779,
+              "ci95": [
+                0.6380939440993788,
+                0.8384422317314022
+              ]
+            },
+            "ap": {
+              "value": 0.8086904761904761,
+              "ci95": [
+                0.6844708318933633,
+                0.91444857873477
+              ]
+            }
+          },
+          "agreement_with_copernicus": {
+            "n": 48,
+            "both_damaged": 25,
+            "only_b": 10,
+            "only_a": 5,
+            "both_undamaged": 8,
+            "observed_agreement": 0.6875,
+            "cohen_kappa": 0.2941176470588235,
+            "b_precision_vs_a": 0.7142857142857143,
+            "b_recall_vs_a": 0.8333333333333334
+          },
+          "shaking": {
+            "n": 48,
+            "auc": {
+              "value": 0.6944444444444444,
+              "ci95": [
+                0.5312446120689656,
+                0.8610439068100358
+              ]
+            },
+            "ap": {
+              "value": 0.8036368194234094,
+              "ci95": [
+                0.6636082246196993,
+                0.9464882445063562
+              ]
+            }
+          },
+          "exposure": {
+            "n": 48,
+            "auc": {
+              "value": 0.46481481481481485,
+              "ci95": [
+                0.3538235294117646,
+                0.6978042978042979
+              ]
+            },
+            "ap": {
+              "value": 0.6263429077183856,
+              "ci95": [
+                0.5416274880721088,
+                0.8607270157225418
+              ]
+            }
+          },
+          "change": {
+            "n": 48,
+            "auc": {
+              "value": 0.7796296296296296,
+              "ci95": [
+                0.6227594417894597,
+                0.9089677028218693
+              ]
+            },
+            "ap": {
+              "value": 0.8958492973881613,
+              "ci95": [
+                0.772562448591237,
+                0.9715628136693404
+              ]
+            }
+          },
+          "sar": {
+            "n": 48,
+            "auc": {
+              "value": 0.8259259259259261,
+              "ci95": [
+                0.6862113420318189,
+                0.9488835420531848
+              ]
+            },
+            "ap": {
+              "value": 0.9136729902417646,
+              "ci95": [
+                0.7994251829712022,
+                0.9838998261342682
+              ]
+            }
+          },
+          "optical": {
+            "n": 48,
+            "auc": {
+              "value": 0.7592592592592593,
+              "ci95": [
+                0.6020585101230261,
+                0.9285793650793651
+              ]
+            },
+            "ap": {
+              "value": 0.8744278371623883,
+              "ci95": [
+                0.7237861946936881,
+                0.9706888306316971
+              ]
+            }
+          },
+          "shaking+exposure+change": {
+            "n": 48,
+            "auc": {
+              "value": 0.7777777777777778,
+              "ci95": [
+                0.6240601503759399,
+                0.919449404761905
+              ]
+            },
+            "ap": {
+              "value": 0.8939575155388538,
+              "ci95": [
+                0.7737030020024669,
+                0.9734555667315985
+              ]
+            }
+          }
+        }
+      },
+      "y_confirmed": {
+        "prevalence": 0.45977011494252873,
+        "n_positive": 40,
+        "models": {
+          "shaking": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8021276595744681,
+              "ci95": [
+                0.7027743624772312,
+                0.8849805673546766
+              ]
+            },
+            "ap": {
+              "value": 0.7908325137594263,
+              "ci95": [
+                0.6314483269238664,
+                0.9194741743220197
+              ]
+            },
+            "brier": 0.18437805813287306
+          },
+          "exposure": {
+            "features": [
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.5781914893617021,
+              "ci95": [
+                0.459062104970882,
+                0.7078070002626741
+              ]
+            },
+            "ap": {
+              "value": 0.544135845309984,
+              "ci95": [
+                0.45286318542893544,
+                0.7244813365823476
+              ]
+            },
+            "brier": 0.2553072743176011
+          },
+          "change": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8430851063829786,
+              "ci95": [
+                0.7263060428849902,
+                0.9256582813814401
+              ]
+            },
+            "ap": {
+              "value": 0.8720651234868549,
+              "ci95": [
+                0.6921828172160354,
+                0.9507092653316555
+              ]
+            },
+            "brier": 0.15310167429468702
+          },
+          "sar": {
+            "features": [
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8356382978723403,
+              "ci95": [
+                0.7160492020123167,
+                0.9183892844221129
+              ]
+            },
+            "ap": {
+              "value": 0.8621262819599782,
+              "ci95": [
+                0.6623587966315039,
+                0.946407269760901
+              ]
+            },
+            "brier": 0.15372870843716455
+          },
+          "optical": {
+            "features": [
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7856382978723404,
+              "ci95": [
+                0.6496842646226573,
+                0.8933370927318294
+              ]
+            },
+            "ap": {
+              "value": 0.8068394134339959,
+              "ci95": [
+                0.6124884333961781,
+                0.918051331090699
+              ]
+            },
+            "brier": 0.18956235265429744
+          },
+          "shaking+exposure+change": {
+            "features": [
+              "mmi",
+              "pga_pctg",
+              "pgv_cms",
+              "mmi_std",
+              "n_buildings",
+              "built_fraction",
+              "mean_footprint_m2",
+              "s1_vv_lr_mean",
+              "s1_vv_lr_p10",
+              "s1_vv_lr_p90",
+              "s1_vv_lr_frac_change",
+              "s1_vv_absz_mean",
+              "s1_vh_lr_mean",
+              "s1_vh_lr_p10",
+              "s1_vh_lr_p90",
+              "s1_vh_lr_frac_change",
+              "s1_vh_absz_mean",
+              "s2_d_ndvi_mean",
+              "s2_d_ndbi_mean",
+              "s2_d_bright_mean",
+              "s2_d_bright_p90"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8590425531914894,
+              "ci95": [
+                0.7435866013071895,
+                0.9367012734047795
+              ]
+            },
+            "ap": {
+              "value": 0.882145710704347,
+              "ci95": [
+                0.7037112014498814,
+                0.9583087157806679
+              ]
+            },
+            "brier": 0.14993299013197864
+          },
+          "control_location_only": {
+            "features": [
+              "lon",
+              "lat"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.3462765957446809,
+              "ci95": [
+                0.25875290786654426,
+                0.4841342431281455
+              ]
+            },
+            "ap": {
+              "value": 0.36499235981539735,
+              "ci95": [
+                0.26190108923747335,
+                0.524047195267983
+              ]
+            },
+            "brier": 0.271629048016976
+          },
+          "control_sar_placebo": {
+            "features": [
+              "placebo_s1_vv_lr_mean",
+              "placebo_s1_vv_lr_p10",
+              "placebo_s1_vv_lr_p90",
+              "placebo_s1_vv_lr_frac_change",
+              "placebo_s1_vv_absz_mean",
+              "placebo_s1_vh_lr_mean",
+              "placebo_s1_vh_lr_p10",
+              "placebo_s1_vh_lr_p90",
+              "placebo_s1_vh_lr_frac_change",
+              "placebo_s1_vh_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.601063829787234,
+              "ci95": [
+                0.4532417592661645,
+                0.7258758538758538
+              ]
+            },
+            "ap": {
+              "value": 0.6036767694710495,
+              "ci95": [
+                0.4846983610610638,
+                0.7335805090736238
+              ]
+            },
+            "brier": 0.2524200817088768
+          },
+          "mmi_raw": {
+            "features": [
+              "mmi"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.7632978723404256,
+              "ci95": [
+                0.6639279664434943,
+                0.8389113854338768
+              ]
+            },
+            "ap": {
+              "value": 0.7378255549847638,
+              "ci95": [
+                0.565853009093504,
+                0.8496833407908042
+              ]
+            }
+          },
+          "n_buildings_raw": {
+            "features": [
+              "n_buildings"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.5829787234042553,
+              "ci95": [
+                0.4298779195948739,
+                0.7263481052908077
+              ]
+            },
+            "ap": {
+              "value": 0.5868603074152616,
+              "ci95": [
+                0.44229256957129853,
+                0.7742329041217738
+              ]
+            }
+          },
+          "s1_vv_absz_raw": {
+            "features": [
+              "s1_vv_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.8526595744680852,
+              "ci95": [
+                0.7231475694444444,
+                0.9382938999775734
+              ]
+            },
+            "ap": {
+              "value": 0.8822293230134576,
+              "ci95": [
+                0.7045963174379751,
+                0.9597679076477238
+              ]
+            }
+          },
+          "control_placebo_s1_vv_absz_raw": {
+            "features": [
+              "placebo_s1_vv_absz_mean"
+            ],
+            "n": 87,
+            "auc": {
+              "value": 0.6510638297872341,
+              "ci95": [
+                0.5461097184101636,
+                0.7484242077959766
+              ]
+            },
+            "ap": {
+              "value": 0.6322993506185768,
+              "ci95": [
+                0.45868474724482977,
+                0.7701408242676798
+              ]
+            }
+          }
+        },
+        "paired_auc_differences": {
+          "sar_vs_placebo": {
+            "diff": 0.2345744680851063,
+            "ci95": [
+              0.1164771629336845,
+              0.32791364734299505
+            ],
+            "p_diff_le_0": 0.001
+          },
+          "change_vs_shaking": {
+            "diff": 0.040957446808510545,
+            "ci95": [
+              -0.030702532039318033,
+              0.10080040526849031
+            ],
+            "p_diff_le_0": 0.1175
+          },
+          "combined_vs_shaking": {
+            "diff": 0.05691489361702129,
+            "ci95": [
+              0.0026139546727783013,
+              0.10632744740639476
+            ],
+            "p_diff_le_0": 0.0205
+          }
+        },
+        "microsoft_subset": {
+          "n_cells_full_coverage": 48,
+          "microsoft_n_damaged_raw": {
+            "n": 48,
+            "auc": {
+              "value": 0.7517482517482518,
+              "ci95": [
+                0.6553513071895425,
+                0.8978536635706913
+              ]
+            },
+            "ap": {
+              "value": 0.7613095238095238,
+              "ci95": [
+                0.682697861711259,
+                0.9008116883116883
+              ]
+            }
+          },
+          "agreement_with_copernicus": {
+            "n": 48,
+            "both_damaged": 23,
+            "only_b": 12,
+            "only_a": 3,
+            "both_undamaged": 10,
+            "observed_agreement": 0.6875,
+            "cohen_kappa": 0.35018050541516255,
+            "b_precision_vs_a": 0.6571428571428571,
+            "b_recall_vs_a": 0.8846153846153846
+          },
+          "shaking": {
+            "n": 48,
+            "auc": {
+              "value": 0.8041958041958042,
+              "ci95": [
+                0.7326226027614916,
+                0.9083522727272727
+              ]
+            },
+            "ap": {
+              "value": 0.8004235178422084,
+              "ci95": [
+                0.6895326741004308,
+                0.9578481773353662
+              ]
+            }
+          },
+          "exposure": {
+            "n": 48,
+            "auc": {
+              "value": 0.5,
+              "ci95": [
+                0.3927412008619564,
+                0.7365728900255754
+              ]
+            },
+            "ap": {
+              "value": 0.5724327161590157,
+              "ci95": [
+                0.505885528054922,
+                0.8627764613558976
+              ]
+            }
+          },
+          "change": {
+            "n": 48,
+            "auc": {
+              "value": 0.8461538461538461,
+              "ci95": [
+                0.7142857142857143,
+                0.9687527032871972
+              ]
+            },
+            "ap": {
+              "value": 0.8998734413631824,
+              "ci95": [
+                0.7914769708743844,
+                0.9808152194976203
+              ]
+            }
+          },
+          "sar": {
+            "n": 48,
+            "auc": {
+              "value": 0.8444055944055944,
+              "ci95": [
+                0.710548353909465,
+                0.9528535980148883
+              ]
+            },
+            "ap": {
+              "value": 0.8897251867510829,
+              "ci95": [
+                0.7530004460560017,
+                0.9800741049119056
+              ]
+            }
+          },
+          "optical": {
+            "n": 48,
+            "auc": {
+              "value": 0.7919580419580419,
+              "ci95": [
+                0.6470588235294118,
+                0.9400054347826086
+              ]
+            },
+            "ap": {
+              "value": 0.8621792546143277,
+              "ci95": [
+                0.7098859187220055,
+                0.9636462616506501
+              ]
+            }
+          },
+          "shaking+exposure+change": {
+            "n": 48,
+            "auc": {
+              "value": 0.8688811188811189,
+              "ci95": [
+                0.761211069023569,
+                0.9770306513409961
+              ]
+            },
+            "ap": {
+              "value": 0.9082024154055215,
+              "ci95": [
+                0.7872600462705482,
+                0.9898580690857579
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "imagery": {
+    "sentinel1": [
+      {
+        "orbit": 48,
+        "pre": [
+          "2026-06-14",
+          "2026-07-02",
+          "2026-07-14",
+          "2026-07-26"
+        ],
+        "post": [
+          "2026-08-13",
+          "2026-08-19",
+          "2026-08-31"
+        ],
+        "pre_ids": [
+          "S1D_IW_GRDH_1SDV_20260614T232129_20260614T232154_003239_005A79_rtc",
+          "S1C_IW_GRDH_1SDV_20260702T232129_20260702T232154_008371_010908_rtc",
+          "S1C_IW_GRDH_1SDV_20260714T232125_20260714T232150_008546_010EB2_rtc",
+          "S1C_IW_GRDH_1SDV_20260726T232125_20260726T232150_008721_01147F_rtc"
+        ],
+        "post_ids": [
+          "S1D_IW_GRDH_1SDV_20260813T232132_20260813T232157_004114_00783D_rtc",
+          "S1C_IW_GRDH_1SDV_20260819T232127_20260819T232152_009071_012015_rtc",
+          "S1C_IW_GRDH_1SDV_20260831T232127_20260831T232152_009246_0125F0_rtc"
+        ]
+      },
+      {
+        "orbit": 142,
+        "pre": [
+          "2026-07-21",
+          "2026-07-27",
+          "2026-08-02",
+          "2026-08-08"
+        ],
+        "post": [
+          "2026-08-14",
+          "2026-08-20",
+          "2026-08-26"
+        ],
+        "pre_ids": [
+          "S1C_IW_GRDH_1SDV_20260721T105025_20260721T105050_008640_0111EF_rtc",
+          "S1D_IW_GRDH_1SDV_20260727T105039_20260727T105104_003858_006F4E_rtc",
+          "S1C_IW_GRDH_1SDV_20260802T105026_20260802T105051_008815_0117B6_rtc",
+          "S1D_IW_GRDH_1SDV_20260808T105039_20260808T105104_004033_007567_rtc"
+        ],
+        "post_ids": [
+          "S1C_IW_GRDH_1SDV_20260814T105026_20260814T105051_008990_011D78_rtc",
+          "S1D_IW_GRDH_1SDV_20260820T105031_20260820T105056_004208_007B79_rtc",
+          "S1C_IW_GRDH_1SDV_20260826T105027_20260826T105052_009165_012350_rtc"
+        ]
+      }
+    ],
+    "sentinel2": {
+      "pre": [
+        "S2A_MSIL2A_20260628T152711_R025_T18NVL_20260628T232414",
+        "S2A_MSIL2A_20260728T152711_R025_T18NVL_20260728T231816",
+        "S2A_MSIL2A_20260807T152941_R025_T18NVL_20260808T025058",
+        "S2B_MSIL2A_20260601T152649_R025_T18NVL_20260601T190248",
+        "S2B_MSIL2A_20260611T152649_R025_T18NVL_20260611T203217",
+        "S2B_MSIL2A_20260621T152649_R025_T18NVL_20260621T203831",
+        "S2B_MSIL2A_20260711T152649_R025_T18NVL_20260711T203304",
+        "S2B_MSIL2A_20260721T152649_R025_T18NVL_20260721T202717",
+        "S2B_MSIL2A_20260731T152649_R025_T18NVL_20260731T203122",
+        "S2C_MSIL2A_20260616T152651_R025_T18NVL_20260616T214110",
+        "S2C_MSIL2A_20260626T152651_R025_T18NVL_20260626T214210",
+        "S2C_MSIL2A_20260706T152651_R025_T18NVL_20260706T213957",
+        "S2C_MSIL2A_20260716T152651_R025_T18NVL_20260716T213213"
+      ],
+      "post": [
+        "S2A_MSIL2A_20260827T152941_R025_T18NVL_20260828T025020",
+        "S2B_MSIL2A_20260810T152649_R025_T18NVL_20260810T204206",
+        "S2B_MSIL2A_20260820T152649_R025_T18NVL_20260820T202935",
+        "S2B_MSIL2A_20260909T152649_R025_T18NVL_20260909T203056",
+        "S2B_MSIL2A_20260919T152649_R025_T18NVL_20260919T203809",
+        "S2C_MSIL2A_20260815T152651_R025_T18NVL_20260816T100513",
+        "S2C_MSIL2A_20260815T152651_R025_T18NVL_20260824T134916",
+        "S2C_MSIL2A_20260825T152651_R025_T18NVL_20260825T214611",
+        "S2C_MSIL2A_20260904T152651_R025_T18NVL_20260904T213508",
+        "S2C_MSIL2A_20260914T152651_R025_T18NVL_20260914T214412"
+      ]
+    }
+  },
+  "summary": {
+    "n_cells": 112,
+    "n_labelled_cells": 87,
+    "n_cells_with_graded_damage": 45,
+    "n_graded_buildings": 182,
+    "n_buildings_analysed": 18695,
+    "mmi_range": [
+      7.82,
+      8.2
+    ]
+  }
+}
