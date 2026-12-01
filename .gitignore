@@ -1,0 +1,10 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.DS_Store
+*.tif
+*.gpkg
+*.zip
