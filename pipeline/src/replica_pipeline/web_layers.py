@@ -402,6 +402,8 @@ def export_index() -> None:
             layers += ["microsoft", "microsoft_area"]
         if (paths.web / city / "imagery.json").exists():
             layers += ["imagery"]
+        if (paths.web / city / "drivers.json").exists():
+            layers += ["uncertainty", "drivers"]
         loco = multi["labels"]["y_confirmed"]["loco"]["lgbm_all"]["per_city"][city]
         cities.append(
             {
@@ -419,6 +421,8 @@ def export_index() -> None:
             }
         )
     macro = multi["labels"]["y_confirmed"]["loco"]["lgbm_all"]["macro_auc"]
+    m4_path = paths.web / "m4" / "metrics.json"
+    m4 = json.loads(m4_path.read_text())["metrics"] if m4_path.exists() else None
     index = {
         "meta": _meta("all"),
         "event": {
@@ -437,6 +441,19 @@ def export_index() -> None:
             "labelled_cells": total_labelled,
             "n_cities": len(cities),
             "loco_macro_auc_confirmed": macro,
+            "capture_top20": (
+                {
+                    k: m4["prioritization"]["macro"][k]
+                    for k in (
+                        "model_expected_count",
+                        "baseline_exposure_buildings",
+                        "baseline_shaking_mmi",
+                        "oracle_true_count",
+                    )
+                }
+                if m4
+                else None
+            ),
         },
         "cities": cities,
         "sources": SOURCES,
@@ -445,6 +462,12 @@ def export_index() -> None:
             "they are not calibrated probabilities yet (Milestone 4).",
             "es": "Los puntajes vienen de un modelo entrenado solo con las otras ciudades. Ordenan celdas; "
             "aún no son probabilidades calibradas (Hito 4).",
+        },
+        "calibration_note": {
+            "en": "Calibrated on the other cities. Calibration does not transfer well between cities: "
+            "see the Validation page before reading these as probabilities.",
+            "es": "Calibrada con las otras ciudades. La calibración no se transfiere bien entre ciudades: "
+            "consulte la página de Validación antes de leerla como probabilidad.",
         },
     }
     _write(paths.web / "index.json", index)

@@ -96,12 +96,29 @@ def run_web_step() -> None:
     export_web()
 
 
+def run_m4_step() -> None:
+    from .export import export_city, export_m4
+    from .fairness import run_m4
+    from .report import update_readme_m4
+    from .web_layers import export_index
+
+    run_m4()
+    export_m4()
+    for city in load_config()["cities"]:
+        export_city(city)
+    export_index()
+    update_readme_m4()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Réplica pipeline (research prototype).")
-    parser.add_argument("step", choices=[*STEPS, "all", "multicity", "web"])
+    parser.add_argument("step", choices=[*STEPS, "all", "multicity", "web", "m4"])
     parser.add_argument("--city", default="pereira", choices=sorted(load_config()["cities"]))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    if args.step == "m4":
+        run_m4_step()
+        return
     if args.step == "web":
         run_web_step()
         return

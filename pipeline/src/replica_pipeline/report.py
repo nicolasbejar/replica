@@ -150,3 +150,97 @@ def update_readme_multicity() -> None:
     text = path.read_text()
     i, j = text.index(M2_START), text.index(M2_END)
     path.write_text(text[: i + len(M2_START)] + "\n" + render_multicity() + "\n" + text[j:])
+
+
+M4_START, M4_END = "<!-- results-m4:start -->", "<!-- results-m4:end -->"
+AUDIT_COLS = [
+    ("prevalence", "Prevalence", False),
+    ("mean_predicted", "Mean calibrated p", False),
+    ("calibration_in_the_large", "Calibration gap (p − observed)", True),
+    ("auc", "AUC", True),
+    ("recall", "Recall @ p≥0.5", True),
+    ("precision", "Precision @ p≥0.5", True),
+    ("conformal_coverage", "90% set coverage", False),
+    ("uncertain_share", "Uncertain share", False),
+    ("count_interval_coverage", "90% count-interval coverage", False),
+]
+
+
+def _cell(m: dict[str, Any], with_ci: bool) -> str:
+    v = m["value"]
+    if v is None or v != v:
+        return "n/a"
+    if not with_ci or m["ci95"][0] != m["ci95"][0]:
+        return f"{v:.2f}"
+    return f"{v:.2f} [{m['ci95'][0]:.2f}, {m['ci95'][1]:.2f}]"
+
+
+def render_m4() -> str:
+    r = json.loads((get_paths().web / "m4" / "metrics.json").read_text())["metrics"]
+    lines = [
+        f"Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other cities (nested, "
+        f"cross-fitted), MAPIE split-conformal sets at {r['confidence']:.0%}. 95% block-bootstrap intervals.",
+    ]
+    titles = {
+        "city": "By city",
+        "sdi_within": "By deprivation (SDI) tercile within each city",
+        "sdi_global": "By deprivation (SDI) tercile across all cells",
+    }
+    for grouping, title in titles.items():
+        groups = r["audit"][grouping]
+        lines += [
+            "",
+            f"**{title}**",
+            "",
+            "| Group | n | " + " | ".join(c[1] for c in AUDIT_COLS) + " |",
+            "|---|---|" + "---|" * len(AUDIT_COLS),
+        ]
+        for g, m in groups.items():
+            lines.append(
+                f"| {g} | {m['n']['value']:.0f} | " + " | ".join(_cell(m[k], ci) for k, _, ci in AUDIT_COLS) + " |"
+            )
+    lines += [
+        "",
+        "**Conformal trade-off** (pooled): confidence → empirical coverage, share of cells with a single "
+        "answer, share with both answers, share empty.",
+        "",
+        "| Confidence | Coverage | Decisive | Both | Empty |",
+        "|---|---|---|---|---|",
+    ]
+    for s in r["conformal_sweep"]:
+        lines.append(
+            f"| {s['confidence']:.0%} | {s['coverage']:.2f} | {s['decisive_share']:.2f} | "
+            f"{s['both_share']:.2f} | {s['empty_share']:.2f} |"
+        )
+    pr = r["prioritization"]
+    names = {
+        "model_expected_count": "Model: expected damaged buildings",
+        "model_count_x_(1+sdi)": "Model × (1 + SDI) (equity-weighted)",
+        "model_calibrated_probability": "Model: calibrated probability",
+        "baseline_exposure_buildings": "Exposure: number of buildings",
+        "baseline_shaking_mmi": "Shaking: MMI",
+        "oracle_true_count": "Oracle: true count",
+    }
+    cities = list(pr["per_city"])
+    lines += [
+        "",
+        f"**Prioritization**: share of graded buildings inside the top {pr['share_of_cells']:.0%} of cells "
+        f"(random ≈ {pr['random_expectation']:.2f}).",
+        "",
+        "| Ranking | Macro | " + " | ".join(cities) + " |",
+        "|---|---|" + "---|" * len(cities),
+    ]
+    for k, label in names.items():
+        lines.append(
+            f"| {label} | {pr['macro'][k]:.2f} | "
+            + " | ".join(_cell(pr["per_city"][c][k], True) for c in cities)
+            + " |"
+        )
+    return "\n".join(lines)
+
+
+def update_readme_m4() -> None:
+    path = REPO_DIR / "README.md"
+    text = path.read_text()
+    i, j = text.index(M4_START), text.index(M4_END)
+    path.write_text(text[: i + len(M4_START)] + "\n" + render_m4() + "\n" + text[j:])

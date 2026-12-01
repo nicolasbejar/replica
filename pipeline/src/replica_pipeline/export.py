@@ -80,6 +80,18 @@ def _clean(v: Any, digits: int = 4) -> Any:
     return v
 
 
+def sanitize(obj: Any) -> Any:
+    """Recursively replace NaN/inf with None so the JSON is valid (json.dumps does not route
+    plain floats through `default`)."""
+    if isinstance(obj, dict):
+        return {k: sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [sanitize(v) for v in obj]
+    if isinstance(obj, (float, np.floating)):
+        return None if not np.isfinite(obj) else float(obj)
+    return _clean(obj)
+
+
 def _meta(city: str) -> dict[str, Any]:
     paths = get_paths()
     manifest = json.loads(paths.manifest.read_text()) if paths.manifest.exists() else {}
@@ -115,6 +127,28 @@ def export_city(city: str) -> None:
         )
         t = t.merge(mc, on="h3", how="left")
         score_cols += ["p_loco_lgbm", "p_loco_lgbm_confirmed"]
+
+    m4 = paths.interim / "m4_cells.parquet"
+    if m4.exists():
+        u = pd.read_parquet(m4)
+        u = u[u["city"] == city]
+        t = t.merge(u[["h3", "p_cal", "conformal_state", "count_pred", "count_lo", "count_hi"]], on="h3", how="left")
+        score_cols += ["p_cal", "conformal_state", "count_pred", "count_lo", "count_hi"]
+        drivers = {
+            str(h): [{**d, "shap": round(float(d["shap"]), 4), "value": _clean(d["value"])} for d in ds]
+            for h, ds in zip(u["h3"].tolist(), u["drivers"].tolist(), strict=True)
+        }
+        (out / "drivers.json").write_text(
+            json.dumps(
+                {
+                    "disclaimer": DISCLAIMER,
+                    "units": "SHAP values in log-odds of the out-of-city classifier",
+                    "cells": drivers,
+                },
+                separators=(",", ":"),
+                default=_clean,
+            )
+        )
 
     features = []
     for _, row in t.iterrows():
@@ -162,6 +196,16 @@ def summarize(t: pd.DataFrame) -> dict[str, Any]:
         "n_buildings_analysed": int(t["n_buildings_analysed"].sum()),
         "mmi_range": [_clean(t["mmi"].min(), 2), _clean(t["mmi"].max(), 2)],
     }
+
+
+def export_m4() -> None:
+    paths = get_paths()
+    out = paths.web / "m4"
+    out.mkdir(parents=True, exist_ok=True)
+    metrics = json.loads((paths.interim / "m4_metrics.json").read_text())
+    report = {"meta": _meta("all"), "metrics": metrics}
+    report["meta"]["city"] = sorted(load_config()["cities"])
+    (out / "metrics.json").write_text(json.dumps(sanitize(report), indent=2, allow_nan=False))
 
 
 def export_multicity() -> None:

@@ -2,8 +2,8 @@
   "meta": {
     "disclaimer": "Research prototype. Not for operational use.",
     "city": "quibdo",
-    "generated_utc": "2026-12-01T09:01:16+00:00",
-    "pipeline_commit": "2e5b9fb",
+    "generated_utc": "2026-12-01T22:47:25+00:00",
+    "pipeline_commit": "d50056e",
     "config": {
       "grid": {
         "h3_resolution": 9,
@@ -84,6 +84,14 @@
       "overture/quibdo_2026-10-21.0.parquet": {
         "url": "s3://overturemaps-us-west-2/release/2026-10-21.0/theme=buildings/type=building/",
         "sha256": "26ef1a811e71bbfc3789e80e07bc482615e86e47b5caa1778d3a0419bf5113ae"
+      },
+      "usgs/cont_mmi.json": {
+        "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/cont_mmi.json",
+        "sha256": "b5809d848d9e41ebc366ea2a706a2c6495761d1e40051698bad665b166421129"
+      },
+      "usgs/event.json": {
+        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+        "sha256": "43ec72ac0adbf29511f4de071d8a0880d39dc9a8d5e6191e8e43406965bdfd80"
       },
       "usgs/grid.xml": {
         "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/grid.xml",
