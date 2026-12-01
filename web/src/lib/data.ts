@@ -50,10 +50,20 @@ export interface Index {
     labelled_cells: number;
     n_cities: number;
     loco_macro_auc_confirmed: Interval;
+    capture_top20?: {
+      model_expected_count: number;
+      baseline_exposure_buildings: number;
+      baseline_shaking_mmi: number;
+      oracle_true_count: number;
+      share_of_cells: number;
+      worst_city: string;
+      worst_value: number;
+    } | null;
   };
   cities: CityMeta[];
   sources: Source[];
   score_note: Localized;
+  calibration_note?: Localized;
 }
 
 /** Properties of one H3 cell as exported by pipeline/export.py (nullable where data is missing). */
@@ -86,6 +96,70 @@ export interface CellProps {
   s2_valid_frac: number | null;
   p_loco_lgbm: number | null;
   p_loco_lgbm_confirmed: number | null;
+  // Milestone 4 (absent in older outputs).
+  p_cal?: number | null;
+  conformal_state?: ConformalState | null;
+  count_pred?: number | null;
+  count_lo?: number | null;
+  count_hi?: number | null;
+}
+
+export type ConformalState = "damage" | "uncertain" | "no_damage" | "empty";
+
+export interface Driver {
+  feature: string;
+  shap: number;
+  value: number | null;
+}
+export interface Drivers {
+  disclaimer: string;
+  units: string;
+  cells: Record<string, Driver[]>;
+}
+
+export interface MetricCI {
+  value: number | null;
+  ci95: [number | null, number | null];
+}
+export type GroupMetrics = Record<string, MetricCI>;
+export interface ReliabilityPoint {
+  bin_lo: number;
+  bin_hi: number;
+  n: number;
+  mean_predicted: number;
+  observed: number;
+  observed_ci95: [number, number];
+}
+export interface M4Metrics {
+  label: string;
+  confidence: number;
+  threshold: number;
+  overall: GroupMetrics;
+  audit: Record<"city" | "sdi_within" | "sdi_global", Record<string, GroupMetrics>>;
+  reliability: { calibrated: ReliabilityPoint[]; uncalibrated: ReliabilityPoint[]; by_city: Record<string, ReliabilityPoint[]> };
+  conformal_sweep: { confidence: number; coverage: number; decisive_share: number; both_share: number; empty_share: number }[];
+  prioritization: {
+    share_of_cells: number;
+    random_expectation: number;
+    per_city: Record<string, Record<string, MetricCI>>;
+    macro: Record<string, number>;
+  };
+  counts: Record<string, { graded: number; predicted: number }>;
+  notes: Record<string, string>;
+}
+export interface MulticityMetrics {
+  cities: Record<string, { n_labelled: number; n_positive_any: number; n_positive_confirmed: number; sdi_median: number; s2_valid_frac_mean: number }>;
+  labels: Record<"y_any" | "y_confirmed", {
+    loco: Record<string, { macro_auc: MetricCI; per_city: Record<string, { auc: MetricCI; n: number; n_positive: number }> }>;
+    pooled_block_cv: Record<string, { macro_auc: MetricCI }>;
+    loco_differences: Record<string, MetricCI>;
+    label_filtering: {
+      n_disagreeing_cells: number;
+      n_training_cells_with_microsoft_coverage: number;
+      macro_auc: Record<string, MetricCI | { n: number; min: number; max: number; mean: number; share_ge_filtered: number }>;
+      differences: Record<string, MetricCI>;
+    };
+  }>;
 }
 
 export interface Feature<G, P> {

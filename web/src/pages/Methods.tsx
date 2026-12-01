@@ -58,7 +58,7 @@ export default function Methods({ index }: { index: Index }) {
       <section>
         <h2 className="mb-2 text-xl font-semibold">{t("methods.limitations")}</h2>
         <ul className="list-disc space-y-1 pl-5 text-ink/90">
-          {(["methods.lim1", "methods.lim2", "methods.lim3", "methods.lim4", "methods.lim5"] as const).map((k) => (
+          {(["methods.lim1", "methods.lim2", "methods.lim3", "methods.lim4", "methods.lim5", "methods.lim6"] as const).map((k) => (
             <li key={k}>{t(k)}</li>
           ))}
         </ul>

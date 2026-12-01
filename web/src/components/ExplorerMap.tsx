@@ -1,6 +1,6 @@
 import { maplibregl } from "../lib/maplibre";
 import { useEffect, useRef, useState } from "react";
-import { GRADE_COLORS, GRADE_RADIUS, MICROSOFT_COLOR, fillExpression } from "../lib/colors";
+import { CONFORMAL_COLORS, GRADE_COLORS, GRADE_RADIUS, MICROSOFT_COLOR, NO_DATA, fillExpression } from "../lib/colors";
 import type { CellCollection, CityMeta, Imagery as ImageryMeta } from "../lib/data";
 import { dataUrl } from "../lib/data";
 import { CELL_LAYERS, type ExplorerState } from "../lib/explorer";
@@ -166,10 +166,17 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect }: Pr
     const map = mapRef.current;
     if (!ready || !map) return;
     const def = CELL_LAYERS.find((l) => l.id === state.layer);
+    const uncertainty = state.layer === "uncertainty";
     const swiping = state.imagery === "swipe";
     if (def) map.setPaintProperty("cells-fill", "fill-color", fillExpression(def.prop, def.scale) as maplibregl.ExpressionSpecification);
+    if (uncertainty)
+      map.setPaintProperty("cells-fill", "fill-color", [
+        "match", ["get", "conformal_state"],
+        "damage", CONFORMAL_COLORS.damage, "uncertain", CONFORMAL_COLORS.uncertain, "no_damage", CONFORMAL_COLORS.no_damage,
+        NO_DATA,
+      ] as maplibregl.ExpressionSpecification);
     const imageOn = state.imagery !== "none";
-    map.setPaintProperty("cells-fill", "fill-opacity", def && !swiping ? (imageOn ? 0.45 : 0.72) : 0);
+    map.setPaintProperty("cells-fill", "fill-opacity", (def || uncertainty) && !swiping ? (imageOn ? 0.45 : 0.72) : 0);
     setVisible(map, "cells-line", !swiping);
     setVisible(map, "cells-line-unlabelled", !swiping);
     for (const o of ["labels", "microsoft", "analysed", "mmi"] as const) setVisible(map, o, state.overlays.includes(o));

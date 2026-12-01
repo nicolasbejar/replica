@@ -10,6 +10,8 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
   const links: { page: Page; href: string; label: string }[] = [
     { page: "landing", href: "#/", label: t("nav.home") },
     { page: "explorer", href: "#/explorer", label: t("nav.explorer") },
+    { page: "priorities", href: "#/priorities", label: t("nav.priorities") },
+    { page: "validation", href: "#/validation", label: t("nav.validation") },
     { page: "methods", href: "#/methods", label: t("nav.methods") },
   ];
   const fullHeight = page === "explorer";
@@ -26,7 +28,7 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
           <span className="text-lg font-bold tracking-tight text-accent">{t("app.name")}</span>
           <span className="hidden text-xs text-muted md:inline">{t("app.tagline")}</span>
         </a>
-        <nav aria-label="Main" className="ml-auto flex items-center gap-0.5 whitespace-nowrap text-xs sm:gap-1 sm:text-sm">
+        <nav aria-label="Main" className="-mr-2 ml-auto flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap pr-2 text-xs sm:gap-1 sm:text-sm">
           {links.map((l) => (
             <a
               key={l.page}

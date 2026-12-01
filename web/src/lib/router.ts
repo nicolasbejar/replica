@@ -4,13 +4,15 @@
 //   #/methods
 import { useSyncExternalStore } from "react";
 
-export type Page = "landing" | "explorer" | "methods";
+export type Page = "landing" | "explorer" | "priorities" | "validation" | "methods";
 export interface Route {
   page: Page;
   params: Record<string, string>;
 }
 
-const PAGES: Record<string, Page> = { "": "landing", explorer: "explorer", methods: "methods" };
+const PAGES: Record<string, Page> = {
+  "": "landing", explorer: "explorer", priorities: "priorities", validation: "validation", methods: "methods",
+};
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, "");

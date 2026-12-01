@@ -3,12 +3,12 @@ import { CIVIDIS, VIRIDIS, type Scale } from "./colors";
 import type { CellProps, CityMeta, Feature, Index, Polygon } from "./data";
 import type { Key } from "./i18n";
 
-export type CellLayer = "score" | "mmi" | "sdi" | "s1" | "none";
+export type CellLayer = "score" | "prob" | "count" | "uncertainty" | "mmi" | "sdi" | "s1" | "none";
 export type Imagery = "none" | "before" | "after" | "swipe" | "s1";
 export type Overlay = "labels" | "microsoft" | "analysed" | "mmi";
 
 export interface LayerDef {
-  id: Exclude<CellLayer, "none">;
+  id: Exclude<CellLayer, "none" | "uncertainty">;
   prop: keyof CellProps;
   scale: Scale;
   label: Key;
@@ -19,6 +19,8 @@ export interface LayerDef {
 // Fixed domains, identical for every city, so colours are comparable across cities.
 export const CELL_LAYERS: LayerDef[] = [
   { id: "score", prop: "p_loco_lgbm", scale: { palette: CIVIDIS, domain: [0, 1] }, label: "explorer.layer.score", digits: 2, note: "legend.score.note" },
+  { id: "prob", prop: "p_cal", scale: { palette: CIVIDIS, domain: [0, 1] }, label: "explorer.layer.prob", digits: 2, note: "legend.prob.note" },
+  { id: "count", prop: "count_pred", scale: { palette: VIRIDIS, domain: [0, 5] }, label: "explorer.layer.count", digits: 0, note: "legend.count.note" },
   { id: "mmi", prop: "mmi", scale: { palette: VIRIDIS, domain: [6, 8.5] }, label: "explorer.layer.mmi", digits: 1 },
   { id: "sdi", prop: "sdi", scale: { palette: VIRIDIS, domain: [0, 1] }, label: "explorer.layer.sdi", digits: 2 },
   { id: "s1", prop: "s1_vv_absz_mean", scale: { palette: VIRIDIS, domain: [0.8, 2] }, label: "explorer.layer.s1", digits: 2 },
@@ -39,7 +41,7 @@ export interface ExplorerState {
 export function parseState(params: Record<string, string>, index: Index): ExplorerState {
   const ids = index.cities.map((c) => c.id);
   const city = ids.includes(params.city ?? "") ? params.city! : ids[0]!;
-  const layers: CellLayer[] = [...CELL_LAYERS.map((l) => l.id), "none"];
+  const layers: CellLayer[] = [...CELL_LAYERS.map((l) => l.id), "uncertainty", "none"];
   const layer = layers.includes(params.layer as CellLayer) ? (params.layer as CellLayer) : "score";
   const imagery = IMAGERY.includes(params.img as Imagery) ? (params.img as Imagery) : "none";
   const overlays =
@@ -93,4 +95,59 @@ export function cellSources(p: CellProps): string[] {
   if ((p.ms_frac_valid ?? 0) > 0) s.push("microsoft");
   if (p.sdi !== null) s.push("dane");
   return s;
+}
+
+/** Priority = expected damaged buildings × (1 + w·SDI). SDI unknown → no boost (factor 1). */
+export function priorityFactor(sdi: number | null | undefined, w: number): number {
+  return 1 + w * (typeof sdi === "number" && !Number.isNaN(sdi) ? sdi : 0);
+}
+
+export interface PriorityRow {
+  rank: number;
+  city: string;
+  h3: string;
+  priority: number;
+  lo: number;
+  hi: number;
+  expected: number;
+  sdi: number | null;
+  state: string | null;
+  labelled: boolean;
+  graded: number;
+}
+
+export function priorityRows(cells: { city: string; props: CellProps }[], w: number): PriorityRow[] {
+  const rows = cells
+    .filter(({ props: p }) => typeof p.count_pred === "number")
+    .map(({ city, props: p }) => {
+      const f = priorityFactor(p.sdi, w);
+      return {
+        rank: 0, city, h3: p.h3, priority: p.count_pred! * f, lo: (p.count_lo ?? 0) * f, hi: (p.count_hi ?? 0) * f,
+        expected: p.count_pred!, sdi: p.sdi, state: p.conformal_state ?? null, labelled: p.labelled,
+        graded: p.n_possibly_damaged + p.n_damaged + p.n_destroyed,
+      };
+    })
+    .sort((a, b) => b.priority - a.priority || a.h3.localeCompare(b.h3));
+  rows.forEach((r, i) => (r.rank = i + 1));
+  return rows;
+}
+
+function csvCell(v: string | number | boolean | null, decimals = 3): string {
+  if (v === null) return "";
+  const s = typeof v === "number" ? v.toFixed(decimals) : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function toCsv(rows: PriorityRow[], w: number, disclaimer: string): string {
+  const head = ["rank", "city", "h3_cell", "priority", "priority_lo90", "priority_hi90", "expected_damaged_buildings",
+    "sdi", "conformal_state_90", "labelled", "copernicus_graded_buildings", "vulnerability_weight"];
+  const lines = [`# ${disclaimer}`, head.join(",")];
+  for (const r of rows)
+    lines.push(
+      [
+        csvCell(r.rank, 0), csvCell(r.city), csvCell(r.h3), csvCell(r.priority), csvCell(r.lo), csvCell(r.hi),
+        csvCell(r.expected), csvCell(r.sdi), csvCell(r.state), csvCell(r.labelled), csvCell(r.graded, 0), csvCell(w, 1),
+      ].join(","),
+    );
+  return lines.join("\n") + "\n";
 }

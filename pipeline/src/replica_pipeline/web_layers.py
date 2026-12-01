@@ -443,13 +443,22 @@ def export_index() -> None:
             "loco_macro_auc_confirmed": macro,
             "capture_top20": (
                 {
-                    k: m4["prioritization"]["macro"][k]
-                    for k in (
-                        "model_expected_count",
-                        "baseline_exposure_buildings",
-                        "baseline_shaking_mmi",
-                        "oracle_true_count",
-                    )
+                    **{
+                        k: m4["prioritization"]["macro"][k]
+                        for k in (
+                            "model_expected_count",
+                            "baseline_exposure_buildings",
+                            "baseline_shaking_mmi",
+                            "oracle_true_count",
+                        )
+                    },
+                    "share_of_cells": m4["prioritization"]["share_of_cells"],
+                    "worst_city": min(
+                        m4["prioritization"]["per_city"].items(), key=lambda kv: kv[1]["model_expected_count"]["value"]
+                    )[0],
+                    "worst_value": min(
+                        v["model_expected_count"]["value"] for v in m4["prioritization"]["per_city"].values()
+                    ),
                 }
                 if m4
                 else None
@@ -459,9 +468,9 @@ def export_index() -> None:
         "sources": SOURCES,
         "score_note": {
             "en": "Scores come from a model trained only on the other cities. They rank cells; "
-            "they are not calibrated probabilities yet (Milestone 4).",
+            "they are not probabilities (see the calibrated layer).",
             "es": "Los puntajes vienen de un modelo entrenado solo con las otras ciudades. Ordenan celdas; "
-            "aún no son probabilidades calibradas (Hito 4).",
+            "no son probabilidades (vea la capa calibrada).",
         },
         "calibration_note": {
             "en": "Calibrated on the other cities. Calibration does not transfer well between cities: "

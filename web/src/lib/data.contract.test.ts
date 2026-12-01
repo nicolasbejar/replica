@@ -60,3 +60,45 @@ describe.each(index.cities.map((c) => [c.id, c] as const))("city %s", (id, city)
     expect(e).toBeGreaterThanOrEqual(city.bbox[2] - 0.01);
   });
 });
+
+describe("Milestone 4 outputs", () => {
+  const m4 = (read("m4/metrics.json") as { metrics: import("./data").M4Metrics }).metrics;
+  it("cover every city and carry the disclaimer", () => {
+    expect(JSON.stringify(read("m4/metrics.json"))).toMatch(/Not for operational use/);
+    expect(Object.keys(m4.audit.city).sort()).toEqual(index.cities.map((c) => c.id).sort());
+  });
+  it("every cell has a calibrated probability, a conformal state and an ordered count interval", () => {
+    for (const c of index.cities) {
+      const cells = checkCells(read(`${c.id}/cells.geojson`));
+      for (const f of cells.features) {
+        const p = f.properties;
+        expect(p.p_cal).toBeGreaterThanOrEqual(0);
+        expect(p.p_cal).toBeLessThanOrEqual(1);
+        expect(["damage", "uncertain", "no_damage", "empty"]).toContain(p.conformal_state);
+        expect(p.count_lo!).toBeLessThanOrEqual(p.count_hi! + 1e-9);
+        expect(p.count_pred!).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+  it("drivers exist for every cell and name only features the UI can translate", () => {
+    for (const c of index.cities) {
+      const d = read(`${c.id}/drivers.json`) as import("./data").Drivers;
+      const cells = checkCells(read(`${c.id}/cells.geojson`));
+      expect(Object.keys(d.cells).length).toBe(cells.features.length);
+      for (const ds of Object.values(d.cells))
+        for (const x of ds) expect(DICTS.en[`feat.${x.feature}` as Key], x.feature).toBeTruthy();
+    }
+  });
+  it("the directions stated in the limitations text still hold", () => {
+    // methods.lim2 says calibration is too high in Cali and too low in Pereira and Buenaventura.
+    const gap = (c: string) => m4.audit.city[c]!.calibration_in_the_large!.value!;
+    expect(gap("cali")).toBeGreaterThan(0);
+    expect(gap("pereira")).toBeLessThan(0);
+    expect(gap("buenaventura")).toBeLessThan(0);
+  });
+  it("the prioritization warning names the city where the ranking does worst", () => {
+    const pc = m4.prioritization.per_city;
+    const worst = Object.entries(pc).sort((a, b) => a[1].model_expected_count!.value! - b[1].model_expected_count!.value!)[0]![0];
+    expect(worst).toBe("buenaventura"); // also stated in README and prio.intervalNote
+  });
+});

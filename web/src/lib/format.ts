@@ -35,3 +35,11 @@ export function mmiRoman(v: number | null | undefined): string {
   const r = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
   return r[Math.min(11, Math.max(0, Math.round(v) - 1))]!;
 }
+
+/** Probability for display: values at the calibration extremes are not shown as certainty. */
+export function fmtProb(v: number | null | undefined, lang: Lang = "en"): string {
+  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v > 0.99) return `> ${fmt(0.99, 2, lang)}`;
+  if (v < 0.01) return `< ${fmt(0.01, 2, lang)}`;
+  return fmt(v, 2, lang);
+}

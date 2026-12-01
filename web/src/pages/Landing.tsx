@@ -2,7 +2,7 @@ import { maplibregl } from "../lib/maplibre";
 import { useEffect, useRef } from "react";
 import type { Index } from "../lib/data";
 import { dataUrl } from "../lib/data";
-import { fmt, fmtInt, fmtInterval } from "../lib/format";
+import { fmt, fmtInt, fmtInterval, fmtPct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { loadBasemapStyle, prefersReducedMotion } from "../lib/mapStyle";
 
@@ -161,6 +161,19 @@ export default function Landing({ index }: { index: Index }) {
             <li>{t("landing.f1")}</li>
             <li>{t("landing.f2")}</li>
             <li>{t("landing.f3")}</li>
+            {h.capture_top20 && (
+              <li>
+                {t("landing.f4", {
+                  model: fmtPct(h.capture_top20.model_expected_count, lang),
+                  share: fmtPct(h.capture_top20.share_of_cells, lang),
+                  exposure: fmtPct(h.capture_top20.baseline_exposure_buildings, lang),
+                  worst: fmtPct(h.capture_top20.worst_value, lang),
+                  city: index.cities.find((c) => c.id === h.capture_top20!.worst_city)?.name ?? h.capture_top20.worst_city,
+                })}{" "}
+                <a className="text-accent underline" href="#/validation">{t("nav.validation")}</a>
+              </li>
+            )}
+            <li>{t("landing.f5")}</li>
           </ul>
         </div>
         <PerCityChart index={index} />

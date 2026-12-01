@@ -7,6 +7,8 @@ import { useRoute } from "./lib/router";
 import Explorer from "./pages/Explorer";
 import Landing from "./pages/Landing";
 import Methods from "./pages/Methods";
+import Priorities from "./pages/Priorities";
+import Validation from "./pages/Validation";
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang);
@@ -48,6 +50,10 @@ export default function App() {
           </p>
         ) : route.page === "explorer" ? (
           <Explorer index={index} params={route.params} />
+        ) : route.page === "priorities" ? (
+          <Priorities index={index} params={route.params} />
+        ) : route.page === "validation" ? (
+          <Validation index={index} />
         ) : route.page === "methods" ? (
           <Methods index={index} />
         ) : (

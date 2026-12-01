@@ -20,6 +20,12 @@ Réplica ("aftershock") is the rebuild, organized around three questions:
 
 ![Explorer: Pereira, cells coloured by the out-of-city damage score, Copernicus graded buildings and the selected cell's details](docs/img/explorer.jpg)
 
+**In one paragraph.** A model trained on four cities ranks damage in a fifth better than shaking or
+building counts and better than a placebo, so the satellite signal is real. But it is poorly
+calibrated across cities, it can commit to a confident answer in very few cells, and in
+Buenaventura, the hardest-hit city and poorer than Cali and Pereira, its priority list does worse
+than random. Réplica shows all of this in the interface instead of hiding it.
+
 ## Status
 
 | Milestone | State |
@@ -28,7 +34,7 @@ Réplica ("aftershock") is the rebuild, organized around three questions:
 | M1 One municipality (Pereira) end to end with real data | ✅ |
 | M2 All labelled cities, LightGBM, leave-one-city-out validation, label-agreement filtering | ✅ |
 | M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ runs locally; public deployment in M5 |
-| M4 Calibration, conformal intervals, fairness audit, SHAP | ⏳ |
+| M4 Calibration, conformal sets and intervals, fairness audit, prioritization, SHAP | ✅ |
 | M5 Polish, deployment | ⏳ |
 
 ## Results: Milestone 1 (Pereira only, within-city spatial CV)
@@ -174,7 +180,33 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 
 ## How to read these results
 
-**Findings so far (M2).** Each point is backed by the generated tables above.
+**Milestone 4 findings.** Each point is backed by the generated M4 tables above.
+
+1. **The ranking helps on average and fails where it is needed most.** Ranking cells by expected
+   damaged buildings puts 45% of graded damage in the top 20% of cells (macro over cities; random
+   20%, building count 27%, shaking 19%, oracle 85%). In Buenaventura, the city with by far the most
+   graded damage (310 graded buildings in labelled cells), the same ranking captures only 14% [7%, 26%], below random and
+   below simply counting buildings. A macro average would hide this.
+2. **Calibration does not transfer between cities.** Probabilities calibrated on four cities are
+   too high in Cali (+0.38) and Istmina (+0.23) and too low in Pereira (−0.20) and Buenaventura
+   (−0.16). Pooled, the calibrated curve is no closer to the diagonal than the raw model. With a
+   fixed threshold of 0.5, recall in Pereira is 0.02 even though its ranking AUC is 0.77. A single
+   decision threshold would treat cities very differently.
+3. **Honest uncertainty means few decisions.** At the pre-registered 90% level, conformal sets
+   cover 98% of labelled cells but commit to a single answer in only 6%; at 70% the model commits in
+   84% with 74% coverage. Count intervals reach 86–100% coverage in four cities but 79% [70%, 88%]
+   in Buenaventura: the guarantee does not carry to a city unlike the training ones, and here it
+   fails in the hardest-hit city.
+4. **Within cities, no measurable gap by poverty.** Comparing the most and least deprived thirds
+   of blocks inside the same city, ranking quality is 0.76 [0.65, 0.86] versus 0.64 [0.55, 0.74],
+   with overlapping intervals. The least-deprived third is over-predicted slightly (+0.12, interval
+   touching zero). Between cities, the poorer coastal and Chocó towns are where the model fails;
+   that gap is real, but city and poverty cannot be separated with five cities.
+5. **Weighting by vulnerability did not cost accuracy.** Multiplying expected damage by
+   (1 + SDI) left macro capture unchanged (46% vs 45%) and raised Buenaventura's from 14% to 24%.
+   The weight is a value judgment and is adjustable on the Priorities page.
+
+**Milestone 2 findings.**
 
 1. **Transfer to an unseen city is much weaker than within-city performance.** Trained on four
    cities and tested on the fifth, the best models reach a macro AUC of roughly 0.63–0.70, compared
@@ -218,11 +250,15 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 
 ## The website (Milestone 3)
 
-| Landing | Before/after swipe | Mobile, Spanish |
-|---|---|---|
-| ![Landing page with key numbers computed from outputs](docs/img/landing.jpg) | ![Sentinel-2 before/after swipe over Pereira](docs/img/swipe.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
+| What the model can say (90% sets) and why (SHAP) | Validation: calibration, conformal trade-off, fairness |
+|---|---|
+| ![Buenaventura coloured by 90% conformal set, with a cell's top SHAP drivers](docs/img/uncertainty.jpg) | ![Validation page with reliability diagram and fairness audit](docs/img/validation.jpg) |
 
-Three pages: a short story with three key numbers, the explorer, and methods & data. Every
+| Priorities (CSV export, adjustable vulnerability weight) | Before/after swipe | Mobile, Spanish |
+|---|---|---|
+| ![Priorities page](docs/img/priorities.jpg) | ![Sentinel-2 before/after swipe over Pereira](docs/img/swipe.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
+
+Five pages: a short story with key numbers and findings, the explorer, priorities (ranked cells with 90% intervals, CSV export), validation and model card, and methods & data. Every
 number and layer comes from `web/public/data`, written by the pipeline; the browser computes
 nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
 pipeline change that breaks the UI fails the build.
@@ -331,6 +367,12 @@ Milestone 2 (all five cities, ~20 minutes):
 make multicity
 ```
 
+Milestone 4 (calibration, conformal, fairness audit; ~1 minute after Milestone 2):
+
+```bash
+cd pipeline && uv run replica m4
+```
+
 Website layers and imagery (needs the Milestone 2 outputs, ~3 minutes):
 
 ```bash
@@ -359,9 +401,11 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
 - **ShakeMap resolution is ~1 km**, so shaking varies little within one city; its value is mostly
   across cities.
 - The site loads its basemap from OpenFreeMap at runtime (the only external request).
-- Scores in `cells.geojson` (`p_*`, including `p_loco_lgbm` from a model trained only on the
-  other cities) are uncalibrated scores, not probabilities. Calibration and conformal intervals
-  are Milestone 4.
+- `p_loco_lgbm` and other `p_*` scores rank cells and are not probabilities. `p_cal` is calibrated
+  on the other cities and transfers poorly (M4 finding 2). Isotonic calibration on few cells reaches
+  exactly 0 or 1 for 13 of 634 cells; the site shows these as "< 0.01" and "> 0.99".
+- Conformal coverage is measured per city, not guaranteed: cities are not exchangeable.
+- Per-cell count intervals must not be summed into a city total.
 
 ## Credits and licenses
 

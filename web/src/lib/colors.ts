@@ -65,3 +65,12 @@ export function fillExpression(prop: string, scale: Scale): unknown[] {
     NO_DATA,
   ];
 }
+
+// Conformal state is ordinal (no damage < uncertain < damage), so it uses a diverging scheme:
+// two poles validated against the dark surface plus a neutral grey midpoint for "uncertain".
+export const CONFORMAL_COLORS = {
+  no_damage: "#3d8fd1",
+  uncertain: "#6b7280",
+  damage: "#b8860b",
+  empty: NO_DATA,
+} as const;

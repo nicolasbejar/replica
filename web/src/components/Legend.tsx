@@ -1,4 +1,4 @@
-import { GRADE_COLORS, MICROSOFT_COLOR, NO_DATA } from "../lib/colors";
+import { CONFORMAL_COLORS, GRADE_COLORS, MICROSOFT_COLOR, NO_DATA } from "../lib/colors";
 import type { Imagery as ImageryMeta } from "../lib/data";
 import { CELL_LAYERS, type ExplorerState } from "../lib/explorer";
 import { fmt } from "../lib/format";
@@ -46,6 +46,20 @@ export function Legend({ state, imagery }: { state: ExplorerState; imagery: Imag
             <span>{t("legend.s1.gain")} · +{imagery.s1.clip_db} dB</span>
           </div>
           <p className="mt-1 text-muted">{t("legend.s1.note")}</p>
+        </div>
+      )}
+      {state.layer === "uncertainty" && state.imagery !== "swipe" && (
+        <div>
+          <div className="mb-1 font-medium text-ink">{t("legend.uncertainty.title")}</div>
+          <ul className="space-y-0.5">
+            {(["damage", "uncertain", "no_damage"] as const).map((k) => (
+              <li key={k} className="flex items-center gap-2">
+                <span className="inline-block h-2.5 w-4 rounded-sm" style={{ background: CONFORMAL_COLORS[k] }} aria-hidden />
+                {t(`legend.uncertainty.${k}`)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-muted">{t("legend.uncertainty.note")}</p>
         </div>
       )}
       {state.overlays.includes("labels") && (

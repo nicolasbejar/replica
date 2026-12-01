@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CellPanel } from "../components/CellPanel";
 import { ExplorerMap } from "../components/ExplorerMap";
 import { Legend } from "../components/Legend";
-import type { CellCollection, Imagery, Index } from "../lib/data";
+import type { CellCollection, Drivers, Imagery, Index } from "../lib/data";
 import { checkCells, fetchJson } from "../lib/data";
 import {
   CELL_LAYERS, IMAGERY, OVERLAYS, orderByScore, overlayAvailable, parseState, step, toParams,
@@ -31,6 +31,7 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
   const city = index.cities.find((c) => c.id === state.city)!;
   const [cells, setCells] = useState<CellCollection | null>(null);
   const [imagery, setImagery] = useState<Imagery | null>(null);
+  const [drivers, setDrivers] = useState<Drivers | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [swipe, setSwipe] = useState(50);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -47,6 +48,9 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
     fetchJson(`${city.id}/cells.geojson`, checkCells)
       .then((c) => live && setCells(c))
       .catch((e: Error) => live && setError(e.message));
+    setDrivers(null);
+    if (city.layers.includes("drivers"))
+      fetchJson<Drivers>(`${city.id}/drivers.json`).then((d) => live && setDrivers(d)).catch(() => live && setDrivers(null));
     if (city.layers.includes("imagery"))
       fetchJson<Imagery>(`${city.id}/imagery.json`).then((m) => live && setImagery(m)).catch(() => live && setImagery(null));
     return () => {
@@ -92,13 +96,16 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
 
       <fieldset>
         <legend className="mb-1 text-xs uppercase tracking-wide text-muted">{t("explorer.cellLayer")}</legend>
-        {[...CELL_LAYERS.map((l) => ({ id: l.id as CellLayer, label: l.label })), { id: "none" as CellLayer, label: "explorer.layer.none" as Key }].map((l) => (
+        {[
+          ...CELL_LAYERS.map((l) => ({ id: l.id as CellLayer, label: l.label })),
+          { id: "uncertainty" as CellLayer, label: "explorer.layer.uncertainty" as Key },
+          { id: "none" as CellLayer, label: "explorer.layer.none" as Key },
+        ].map((l) => (
           <label key={l.id} className="flex items-center gap-2 py-0.5">
             <input type="radio" name="layer" checked={state.layer === l.id} onChange={() => update({ layer: l.id })} className="accent-accent" />
             {t(l.label)}
           </label>
         ))}
-        <p className="mt-1 text-xs text-muted">{t("explorer.uncertainty")}</p>
       </fieldset>
 
       <fieldset>
@@ -194,6 +201,7 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
           className="absolute inset-x-0 bottom-0 z-40 max-h-[65%] border-t border-line bg-panel md:static md:max-h-none md:w-96 md:shrink-0 md:border-l md:border-t-0"
         >
           <CellPanel
+            drivers={drivers?.cells[selected.h3] ?? null}
             cell={selected}
             cityName={city.name}
             allScores={cells!.features.map((f) => f.properties.p_loco_lgbm)}

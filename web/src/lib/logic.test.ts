@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CIVIDIS, NO_DATA, VIRIDIS, colorAt, fillExpression, luminance } from "./colors";
 import type { CellProps, Feature, Index, Polygon } from "./data";
 import { CELL_LAYERS, DEFAULT_OVERLAYS, cellSources, centroid, orderByScore, parseState, step, toParams } from "./explorer";
-import { fmt, fmtInterval, mmiRoman, rankOf } from "./format";
+import { fmt, fmtInterval, fmtProb, mmiRoman, rankOf } from "./format";
 import { DICTS, translate } from "./i18n";
 import { parseHash, toHash } from "./router";
 
@@ -74,6 +74,11 @@ describe("formatting", () => {
     expect(rankOf(0.1, [0.1, 0.9, null, 0.5])).toEqual({ rank: 3, of: 3 });
     expect(rankOf(null, [0.1])).toBeNull();
   });
+  it("never prints a probability as certainty", () => {
+    expect(fmtProb(1)).toBe("> 0.99");
+    expect(fmtProb(0)).toBe("< 0.01");
+    expect(fmtProb(0.5, "es")).toBe("0,50");
+  });
   it("writes MMI as Roman numerals", () => {
     expect(mmiRoman(8.2)).toBe("VIII");
     expect(mmiRoman(7.5)).toBe("VIII");
@@ -120,5 +125,36 @@ describe("explorer logic", () => {
       expect(l.scale.domain[1]).toBeGreaterThan(l.scale.domain[0]);
       expect([CIVIDIS, VIRIDIS]).toContain(l.scale.palette);
     }
+  });
+});
+
+import { priorityFactor, priorityRows, toCsv } from "./explorer";
+
+describe("prioritization", () => {
+  const p = (h3: string, count: number, sdi: number | null, lo = 0, hi = 10) =>
+    ({ city: "x", props: { h3, count_pred: count, count_lo: lo, count_hi: hi, sdi, labelled: true,
+      n_possibly_damaged: 0, n_damaged: 1, n_destroyed: 0, conformal_state: "uncertain" } as unknown as CellProps });
+  it("weights expected damage by (1 + w·SDI), with no boost when SDI is unknown", () => {
+    expect(priorityFactor(0.5, 2)).toBe(2);
+    expect(priorityFactor(null, 2)).toBe(1);
+    expect(priorityFactor(0.5, 0)).toBe(1);
+  });
+  it("w = 0 ranks by expected damage; w > 0 can promote deprived cells", () => {
+    const cells = [p("a", 3, 0), p("b", 2, 1)];
+    expect(priorityRows(cells, 0).map((r) => r.h3)).toEqual(["a", "b"]);
+    expect(priorityRows(cells, 1).map((r) => r.h3)).toEqual(["b", "a"]); // 2×2 = 4 > 3
+    const r = priorityRows(cells, 1)[0]!;
+    expect([r.rank, r.priority, r.lo, r.hi]).toEqual([1, 4, 0, 20]); // interval scales with the weight
+  });
+  it("skips cells without a count prediction", () => {
+    const bad = { city: "x", props: { h3: "z", count_pred: null } as unknown as CellProps };
+    expect(priorityRows([bad, p("a", 1, 0)], 1).map((r) => r.h3)).toEqual(["a"]);
+  });
+  it("writes a CSV with the disclaimer, a header and escaped values", () => {
+    const csv = toCsv(priorityRows([p("a", 1.23456, 0.2)], 1), 1, "Research prototype — not for operational use.");
+    const lines = csv.trim().split("\n");
+    expect(lines[0]).toMatch(/^# Research prototype/);
+    expect(lines[1]!.split(",")[0]).toBe("rank");
+    expect(lines[2]).toBe("1,x,a,1.481,0.000,12.000,1.235,0.200,uncertain,true,1,1.0");
   });
 });
