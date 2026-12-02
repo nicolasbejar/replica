@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Réplica, please cite it as below. Research prototype, not for operational use."
+title: "Réplica: uncertainty-aware earthquake damage prioritization for the August 2026 Colombia earthquake"
+type: software
+authors:
+  - given-names: "Nicolás"
+    family-names: "Béjar"
+repository-code: "https://github.com/nicolasbejar/replica"
+license: MIT
+keywords:
+  - earthquake damage assessment
+  - remote sensing
+  - Sentinel-1
+  - conformal prediction
+  - calibration
+  - algorithmic fairness
+  - label noise
+  - Colombia
+references:
+  - type: data
+    title: "Copernicus Emergency Management Service Rapid Mapping, activation EMSR916: Earthquake in Colombia"
+    authors:
+      - name: "Copernicus Emergency Management Service (© 2026 European Union)"
+    url: "https://mapping.emergency.copernicus.eu/activations/EMSR916/"
+  - type: data
+    title: "ShakeMap for event us6000tjl2 (version 11)"
+    authors:
+      - name: "U.S. Geological Survey"
+    url: "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/shakemap"
+  - type: data
+    title: "Predicted Building Damage: Colombia Earthquake 2026"
+    authors:
+      - name: "Microsoft AI for Good Lab"
+    url: "https://planetarycomputer.microsoft.com/dataset/predicted-damage-colombia-2026"
+  - type: dataset
+    title: "Reproducibility dataset and code for territorial deprivation and remotely mapped building damage after the 2026 Colombia earthquake"
+    authors:
+      - family-names: "Mestre Carrillo"
+        given-names: "Gelys"
+    doi: "10.5281/zenodo.22015938"

@@ -4,7 +4,7 @@
 CITY ?= pereira
 UV := cd pipeline && uv run
 
-.PHONY: help setup fetch run pereira all-cities multicity web-data web-check test lint format typecheck check clean-interim
+.PHONY: help setup fetch run pereira all-cities multicity web-data web-check m4 reproduce test lint format typecheck check clean-interim
 
 help:
 	@echo "setup      install the pipeline environment (uv)"
@@ -15,6 +15,8 @@ help:
 	@echo "multicity  leave-one-city-out evaluation, label filtering, exports (M2)"
 	@echo "web-data   map layers, imagery and index.json for the website (M3)"
 	@echo "web-check  website lint, typecheck, tests and build"
+	@echo "m4         calibration, conformal sets, fairness audit, prioritization (M4)"
+	@echo "reproduce  everything from scratch: M1, M2, M4 and website data (~30 min)"
 	@echo "check      lint + typecheck + tests"
 
 setup:
@@ -38,6 +40,12 @@ multicity: all-cities
 
 web-data:
 	$(UV) replica web
+
+m4:
+	$(UV) replica m4
+
+# Full rebuild in dependency order. Raw downloads are cached in data/raw and checksummed.
+reproduce: clean-interim pereira multicity m4 web-data
 
 web-check:
 	cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run build

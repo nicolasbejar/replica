@@ -8,6 +8,7 @@ import Explorer from "./pages/Explorer";
 import Landing from "./pages/Landing";
 import Methods from "./pages/Methods";
 import Priorities from "./pages/Priorities";
+import V1 from "./pages/V1";
 import Validation from "./pages/Validation";
 
 export default function App() {
@@ -54,6 +55,8 @@ export default function App() {
           <Priorities index={index} params={route.params} />
         ) : route.page === "validation" ? (
           <Validation index={index} />
+        ) : route.page === "v1" ? (
+          <V1 index={index} />
         ) : route.page === "methods" ? (
           <Methods index={index} />
         ) : (

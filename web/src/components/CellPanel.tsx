@@ -8,8 +8,10 @@ function Row({ label, children, help }: { label: string; children: ReactNode; he
   return (
     <div className="border-t border-line py-2">
       <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-      <dd className="mt-0.5 text-sm">{children}</dd>
-      {help && <p className="mt-0.5 text-xs text-muted">{help}</p>}
+      <dd className="mt-0.5 text-sm">
+        {children}
+        {help && <p className="mt-0.5 text-xs text-muted">{help}</p>}
+      </dd>
     </div>
   );
 }

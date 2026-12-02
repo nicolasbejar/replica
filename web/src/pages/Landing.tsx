@@ -41,6 +41,7 @@ function HeroMap({ index }: { index: Index }) {
         });
         const el = document.createElement("div");
         el.className = "epicenter";
+        el.setAttribute("role", "img");
         el.setAttribute("aria-label", t("landing.epicenter"));
         new maplibregl.Marker({ element: el }).setLngLat(index.event.epicenter).addTo(m);
         for (const c of index.cities) {
@@ -60,7 +61,11 @@ function HeroMap({ index }: { index: Index }) {
       map?.remove();
     };
   }, [index, t]);
-  return <div ref={ref} className="h-[42vh] min-h-72 w-full md:h-full" role="img" aria-label={t("landing.epicenter")} />;
+  return (
+    <section aria-label={t("landing.mapLabel")} className="h-[42vh] min-h-72 w-full md:h-full">
+      <div ref={ref} className="h-full w-full" />
+    </section>
+  );
 }
 
 function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
