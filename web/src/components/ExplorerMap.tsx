@@ -82,6 +82,10 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
   const [pin, setPin] = useState<{ x: number; y: number } | null>(null);
   const insetsRef = useRef(insets);
   insetsRef.current = insets;
+  const viewRef = useRef(state.view);
+  viewRef.current = state.view;
+  const cellRef = useRef(state.cell);
+  cellRef.current = state.cell;
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -214,12 +218,24 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
     (map.getSource("microsoft_area") as maplibregl.GeoJSONSource).setData(hasMs ? dataUrl(`${city.id}/microsoft_area.geojson`) : empty);
     if (imagery) addImageLayers(map, city.id, imagery, ["s2_before", "s2_after", "s1_change"], "cells-fill");
     const i = insetsRef.current;
-    map.fitBounds(city.bbox, {
-      padding: { top: i.top + 30, right: i.right + 30, bottom: i.bottom + 30, left: i.left + 30 },
-      duration: 0,
-      pitch: map.getPitch(),
-      bearing: map.getBearing(),
-    });
+    const padding = { top: i.top + 30, right: i.right + 30, bottom: i.bottom + 30, left: i.left + 30 };
+    map.fitBounds(city.bbox, { padding, duration: 0, pitch: 0, bearing: 0 });
+    // In 3D, land tilted over the city's top-scored cell (unless a cell is already selected).
+    if (viewRef.current === "3d" && !cellRef.current) {
+      const top = [...cells.features]
+        .filter((f) => typeof f.properties.p_loco_lgbm === "number")
+        .sort((a, b) => b.properties.p_loco_lgbm! - a.properties.p_loco_lgbm!)[0];
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const target = {
+        center: top ? centroid(top.geometry) : map.getCenter(),
+        pitch: 60,
+        bearing: -28,
+        zoom: Math.max(map.getZoom() + 1, 14.6),
+        padding: { top: i.top, right: i.right, bottom: i.bottom, left: i.left },
+      };
+      if (reduce) map.jumpTo(target);
+      else map.easeTo({ ...target, duration: 1800, essential: true });
+    }
   }, [ready, city, cells, imagery]);
 
   // 3D buildings data.
