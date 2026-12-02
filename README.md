@@ -1,5 +1,7 @@
 # Réplica
 
+[![CI](https://github.com/nicolasbejar/replica/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasbejar/replica/actions/workflows/ci.yml)
+
 **Uncertainty-aware earthquake damage prioritization for the 10 August 2026 Colombia earthquake.**
 
 > ⚠️ **Research prototype. Not for operational use.** Nothing here has been validated for
@@ -18,13 +20,27 @@ Réplica ("aftershock") is the rebuild, organized around three questions:
 2. **Noisy labels**: how do we learn reliable damage signals when labels are scarce and noisy?
 3. **Trust**: how do we show what the model knows and what it does not?
 
-![Explorer: Pereira, cells coloured by the out-of-city damage score, Copernicus graded buildings and the selected cell's details](docs/img/explorer.jpg)
+![A 30-second tour: the epicentre, damage scores and Copernicus labels in Pereira, the Sentinel-2 before/after swipe, the 90% conformal sets in Buenaventura with a cell's SHAP drivers, the priority list and the validation page](docs/img/demo.gif)
 
 **In one paragraph.** A model trained on four cities ranks damage in a fifth better than shaking or
 building counts and better than a placebo, so the satellite signal is real. But it is poorly
 calibrated across cities, it can commit to a confident answer in very few cells, and in
 Buenaventura, the hardest-hit city and poorer than Cali and Pereira, its priority list does worse
 than random. Réplica shows all of this in the interface instead of hiding it.
+
+### Results at a glance
+
+All numbers are measured on cities the model never saw (leave one city out), with 95% block-bootstrap
+intervals. They are copied from the generated tables further down.
+
+| Question | Result |
+|---|---|
+| Is there an earthquake signal in free satellite data? | Yes. Sentinel-1/2 change vs. the same features at a pre-earthquake placebo date: macro AUC +0.23 [+0.10, +0.31] |
+| How well does it rank damage in a new city? | Macro AUC 0.69 [0.60, 0.76] (Damaged/Destroyed); 0.81 in Pereira, 0.52 in Buenaventura |
+| Is it fair across poorer and richer places? | Not across cities: it works in Cali and Pereira and is near chance in Buenaventura and Istmina. Within cities, no measurable gap between more and less deprived blocks |
+| Does filtering noisy labels by agreement help? | No: −0.04 [−0.07, +0.01] macro AUC, no better than removing random cells |
+| Are its probabilities trustworthy? | Not across cities: calibration gaps from −0.20 (Pereira) to +0.38 (Cali). At 90% confidence it commits to an answer in 6% of cells |
+| Would its priority list help? | Top 20% of cells hold 45% of graded damage on average (random 20%), but only 14% [7%, 26%] in Buenaventura |
 
 ## Status
 
@@ -33,9 +49,79 @@ than random. Réplica shows all of this in the interface instead of hiding it.
 | M0 Verify every data source and license | ✅ [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) |
 | M1 One municipality (Pereira) end to end with real data | ✅ |
 | M2 All labelled cities, LightGBM, leave-one-city-out validation, label-agreement filtering | ✅ |
-| M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ runs locally; public deployment in M5 |
+| M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ |
 | M4 Calibration, conformal sets and intervals, fairness audit, prioritization, SHAP | ✅ |
-| M5 Polish, deployment | ⏳ |
+| M5 Reproducibility check, accessibility audit, "What failed in v1", deployment workflow | ✅ (the site publishes once the repository is public) |
+
+## Findings
+
+**Milestone 4 findings.** Each point is backed by the generated M4 tables below.
+
+1. **The ranking helps on average and fails where it is needed most.** Ranking cells by expected
+   damaged buildings puts 45% of graded damage in the top 20% of cells (macro over cities; random
+   20%, building count 27%, shaking 19%, oracle 85%). In Buenaventura, the city with by far the most
+   graded damage (310 graded buildings in labelled cells), the same ranking captures only 14% [7%, 26%], below random and
+   below simply counting buildings. A macro average would hide this.
+2. **Calibration does not transfer between cities.** Probabilities calibrated on four cities are
+   too high in Cali (+0.38) and Istmina (+0.23) and too low in Pereira (−0.20) and Buenaventura
+   (−0.16). Pooled, the calibrated curve is no closer to the diagonal than the raw model. With a
+   fixed threshold of 0.5, recall in Pereira is 0.02 even though its ranking AUC is 0.77. A single
+   decision threshold would treat cities very differently.
+3. **Honest uncertainty means few decisions.** At the pre-registered 90% level, conformal sets
+   cover 98% of labelled cells but commit to a single answer in only 6%; at 70% the model commits in
+   84% with 74% coverage. Count intervals reach 86–100% coverage in four cities but 79% [70%, 88%]
+   in Buenaventura: the guarantee does not carry to a city unlike the training ones, and here it
+   fails in the hardest-hit city.
+4. **Within cities, no measurable gap by poverty.** Comparing the most and least deprived thirds
+   of blocks inside the same city, ranking quality is 0.76 [0.65, 0.86] versus 0.64 [0.55, 0.74],
+   with overlapping intervals. The least-deprived third is over-predicted slightly (+0.12, interval
+   touching zero). Between cities, the poorer coastal and Chocó towns are where the model fails;
+   that gap is real, but city and poverty cannot be separated with five cities.
+5. **Weighting by vulnerability did not cost accuracy.** Multiplying expected damage by
+   (1 + SDI) left macro capture unchanged (46% vs 45%) and raised Buenaventura's from 14% to 24%.
+   The weight is a value judgment and is adjustable on the Priorities page.
+
+**Milestone 2 findings.**
+
+1. **Transfer to an unseen city is much weaker than within-city performance.** Trained on four
+   cities and tested on the fifth, the best models reach a macro AUC of roughly 0.63–0.70, compared
+   with above 0.80 inside Pereira alone. Within-city numbers overstate what a responder would get in
+   a new place.
+2. **The model is worse where people are poorer, but this does not show why.** Satellite change
+   ranks cells well in Pereira and Cali (low deprivation, fully cloud-free) and is close to chance in
+   Buenaventura, which has the most labelled damage. Istmina has six positive cells, too few to say
+   anything. City, deprivation, building typology, coastal setting and the imagery Copernicus used
+   are all confounded at five cities. The fairness audit (M4) will look within cities.
+3. **The satellite signal is real, not seasonal.** In every comparison, the real event dates beat
+   the placebo dates (all imagery before the earthquake) by about +0.23 macro AUC. The placebo model
+   scores somewhat *below* 0.5 out of city; we do not yet have an explanation and report it as is.
+4. **Shaking alone does not transfer.** ShakeMap intensity varies more between cities than within
+   them, and higher intensity did not mean a higher damage share across these five cities
+   (Buenaventura was hit hard at lower intensity). Out of city, shaking alone is near chance.
+5. **Label-agreement filtering did not help (question 2).** Dropping the training cells where
+   Copernicus and Microsoft AI for Good disagree slightly lowered or did not change the
+   out-of-city AUC, and was no better than removing the same number of random cells. At this scale
+   (two cities with both sources, 180 cells, about 34 disagreements), removing labels costs more
+   than the noise it removes. This is a negative result, and we keep it.
+6. **The vulnerability index adds no predictive power** (Δ ≈ 0). It stays in the project for
+   prioritization and the fairness audit, where it belongs, not as a predictor.
+
+**Caveats that apply throughout.**
+
+- **This is a conditional, high-prevalence setting.** Copernicus only graded areas where damage was
+  already known, so many cells are positive. These AUCs measure *ranking inside affected areas*,
+  not regional damage detection, which Copernicus itself declared infeasible from Sentinel-1 for this
+  event (AOI 00, "remote sensing limitations").
+- **Small samples.** 403 labelled cells in total; Cali has 10 positive cells and Istmina 6. Read
+  intervals, not point estimates.
+- **Correction to an earlier expectation.** Scene-level cloud cover suggested Sentinel-2 would be
+  unusable in Chocó (no scene under 20% cloud in Quibdó or Istmina). Per-pixel compositing over
+  several scenes recovers cloud-free views for over 90% of cells there, so optical blindness does
+  *not* explain the weaker results in those towns.
+- **Two negative controls** guard every satellite result: coordinates alone (spatial-trend leakage)
+  and Sentinel-1 at placebo dates.
+- The Microsoft AI for Good predictions are a **baseline and a second noisy label**, with credit.
+  They cover only Cali and Pereira and were produced from post-event imagery only.
 
 ## Results: Milestone 1 (Pereira only, within-city spatial CV)
 
@@ -178,87 +264,17 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 | Oracle: true count | 0.85 | 0.78 [0.70, 0.84] | 1.00 [1.00, 1.00] | 1.00 [0.65, 1.00] | 0.73 [0.62, 0.83] | 0.72 [0.54, 0.88] |
 <!-- results-m4:end -->
 
-## How to read these results
-
-**Milestone 4 findings.** Each point is backed by the generated M4 tables above.
-
-1. **The ranking helps on average and fails where it is needed most.** Ranking cells by expected
-   damaged buildings puts 45% of graded damage in the top 20% of cells (macro over cities; random
-   20%, building count 27%, shaking 19%, oracle 85%). In Buenaventura, the city with by far the most
-   graded damage (310 graded buildings in labelled cells), the same ranking captures only 14% [7%, 26%], below random and
-   below simply counting buildings. A macro average would hide this.
-2. **Calibration does not transfer between cities.** Probabilities calibrated on four cities are
-   too high in Cali (+0.38) and Istmina (+0.23) and too low in Pereira (−0.20) and Buenaventura
-   (−0.16). Pooled, the calibrated curve is no closer to the diagonal than the raw model. With a
-   fixed threshold of 0.5, recall in Pereira is 0.02 even though its ranking AUC is 0.77. A single
-   decision threshold would treat cities very differently.
-3. **Honest uncertainty means few decisions.** At the pre-registered 90% level, conformal sets
-   cover 98% of labelled cells but commit to a single answer in only 6%; at 70% the model commits in
-   84% with 74% coverage. Count intervals reach 86–100% coverage in four cities but 79% [70%, 88%]
-   in Buenaventura: the guarantee does not carry to a city unlike the training ones, and here it
-   fails in the hardest-hit city.
-4. **Within cities, no measurable gap by poverty.** Comparing the most and least deprived thirds
-   of blocks inside the same city, ranking quality is 0.76 [0.65, 0.86] versus 0.64 [0.55, 0.74],
-   with overlapping intervals. The least-deprived third is over-predicted slightly (+0.12, interval
-   touching zero). Between cities, the poorer coastal and Chocó towns are where the model fails;
-   that gap is real, but city and poverty cannot be separated with five cities.
-5. **Weighting by vulnerability did not cost accuracy.** Multiplying expected damage by
-   (1 + SDI) left macro capture unchanged (46% vs 45%) and raised Buenaventura's from 14% to 24%.
-   The weight is a value judgment and is adjustable on the Priorities page.
-
-**Milestone 2 findings.**
-
-1. **Transfer to an unseen city is much weaker than within-city performance.** Trained on four
-   cities and tested on the fifth, the best models reach a macro AUC of roughly 0.63–0.70, compared
-   with above 0.80 inside Pereira alone. Within-city numbers overstate what a responder would get in
-   a new place.
-2. **The model is worse where people are poorer, but this does not show why.** Satellite change
-   ranks cells well in Pereira and Cali (low deprivation, fully cloud-free) and is close to chance in
-   Buenaventura, which has the most labelled damage. Istmina has six positive cells, too few to say
-   anything. City, deprivation, building typology, coastal setting and the imagery Copernicus used
-   are all confounded at five cities. The fairness audit (M4) will look within cities.
-3. **The satellite signal is real, not seasonal.** In every comparison, the real event dates beat
-   the placebo dates (all imagery before the earthquake) by about +0.23 macro AUC. The placebo model
-   scores somewhat *below* 0.5 out of city; we do not yet have an explanation and report it as is.
-4. **Shaking alone does not transfer.** ShakeMap intensity varies more between cities than within
-   them, and higher intensity did not mean a higher damage share across these five cities
-   (Buenaventura was hit hard at lower intensity). Out of city, shaking alone is near chance.
-5. **Label-agreement filtering did not help (question 2).** Dropping the training cells where
-   Copernicus and Microsoft AI for Good disagree slightly lowered or did not change the
-   out-of-city AUC, and was no better than removing the same number of random cells. At this scale
-   (two cities with both sources, 180 cells, about 34 disagreements), removing labels costs more
-   than the noise it removes. This is a negative result, and we keep it.
-6. **The vulnerability index adds no predictive power** (Δ ≈ 0). It stays in the project for
-   prioritization and the fairness audit, where it belongs, not as a predictor.
-
-**Caveats that apply throughout.**
-
-- **This is a conditional, high-prevalence setting.** Copernicus only graded areas where damage was
-  already known, so many cells are positive. These AUCs measure *ranking inside affected areas*,
-  not regional damage detection, which Copernicus itself declared infeasible from Sentinel-1 for this
-  event (AOI 00, "remote sensing limitations").
-- **Small samples.** 403 labelled cells in total; Cali has 10 positive cells and Istmina 6. Read
-  intervals, not point estimates.
-- **Correction to an earlier expectation.** Scene-level cloud cover suggested Sentinel-2 would be
-  unusable in Chocó (no scene under 20% cloud in Quibdó or Istmina). Per-pixel compositing over
-  several scenes recovers cloud-free views for over 90% of cells there, so optical blindness does
-  *not* explain the weaker results in those towns.
-- **Two negative controls** guard every satellite result: coordinates alone (spatial-trend leakage)
-  and Sentinel-1 at placebo dates.
-- The Microsoft AI for Good predictions are a **baseline and a second noisy label**, with credit.
-  They cover only Cali and Pereira and were produced from post-event imagery only.
-
 ## The website (Milestone 3)
 
 | What the model can say (90% sets) and why (SHAP) | Validation: calibration, conformal trade-off, fairness |
 |---|---|
 | ![Buenaventura coloured by 90% conformal set, with a cell's top SHAP drivers](docs/img/uncertainty.jpg) | ![Validation page with reliability diagram and fairness audit](docs/img/validation.jpg) |
 
-| Priorities (CSV export, adjustable vulnerability weight) | Before/after swipe | Mobile, Spanish |
+| Explorer: score, labels and cell details | Priorities (CSV export, adjustable weight) | Mobile, Spanish |
 |---|---|---|
-| ![Priorities page](docs/img/priorities.jpg) | ![Sentinel-2 before/after swipe over Pereira](docs/img/swipe.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
+| ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) | ![Priorities page](docs/img/priorities.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
 
-Five pages: a short story with key numbers and findings, the explorer, priorities (ranked cells with 90% intervals, CSV export), validation and model card, and methods & data. Every
+Six pages: a short story with key numbers and findings, the explorer, priorities (ranked cells with 90% intervals, CSV export), validation and model card, what failed in v1, and methods & data. Every
 number and layer comes from `web/public/data`, written by the pipeline; the browser computes
 nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
 pipeline change that breaks the UI fails the build.
@@ -301,6 +317,12 @@ npm run dev
 
 Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+**Accessibility.** Every page, in English and Spanish, passes an automated axe-core audit
+(WCAG 2.1 A/AA plus best practices) with zero violations; run it with `web/scripts/a11y.cjs`.
+Keyboard: all controls are reachable, the map pans and zooms with the arrow and +/− keys, and
+`N` / `P` step through cells by score. Colour is never the only cue (point size encodes grade,
+text sits beside every chart mark), and the hero map respects reduced-motion settings.
+
 ## Architecture
 
 ```mermaid
@@ -329,7 +351,7 @@ flowchart LR
   W --> SITE[web/ static site<br/>Vite + React + MapLibre]
 ```
 
-## Method (decisions so far)
+## Method
 
 - **Unit of analysis: H3 resolution 9 cells** (~0.1 km²). A cell holds roughly a thousand 10 m
   Sentinel pixels, enough for stable change statistics; individual buildings are far smaller than a
@@ -383,6 +405,16 @@ make web-data
 make check
 ```
 
+Everything, from scratch (~30 minutes, reuses the checksummed raw cache):
+
+```bash
+make reproduce
+```
+
+**Reproducibility check (2 December 2026).** `make reproduce` was run from an empty
+`data/interim`. Every exported cell table, image, explanation file and README table came back
+byte-identical to the committed ones; only generation timestamps and commit hashes changed.
+
 Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 checksums in
 `data/raw/MANIFEST.json`. Pinned checksums for the Copernicus and Zenodo archives are in
 `pipeline/config/project.yaml`; a mismatch stops the run.
@@ -406,6 +438,11 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
   exactly 0 or 1 for 13 of 634 cells; the site shows these as "< 0.01" and "> 0.99".
 - Conformal coverage is measured per city, not guaranteed: cities are not exchangeable.
 - Per-cell count intervals must not be summed into a city total.
+
+## Cite
+
+See [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button). Please also
+cite the data providers listed below, in particular Copernicus EMS EMSR916.
 
 ## Credits and licenses
 
