@@ -5,10 +5,11 @@ const { chromium } = require('playwright');
   const axePath = process.argv[2];
   const base = process.argv[3] || 'http://localhost:4173/';
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const pages = ['#/', '#/explorer?city=pereira&cell=8966e65ad27ffff', '#/priorities', '#/validation', '#/methods'];
+  const pages = ['#/', '#/explorer?city=pereira&cell=8966e65ad27ffff', '#/explorer?city=buenaventura&v=3d', '#/priorities', '#/validation', '#/methods'];
   let total = 0;
   for (const lang of ['en-US', 'es-CO']) for (const h of pages) {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: lang });
+    // Reduced motion: audit content in its final state, not mid-animation.
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: lang, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.goto(base + h, { waitUntil: 'load' }); await p.waitForTimeout(3500);
     await p.addScriptTag({ path: axePath });

@@ -2,6 +2,9 @@
 // the common forms of colour-vision deficiency. Stops are sampled from the matplotlib tables.
 
 export const CIVIDIS = ["#00204d", "#213d6b", "#555b6c", "#7b7a77", "#a59c74", "#d3c064", "#ffe945"];
+// Plasma (matplotlib), truncated before its pale yellow end so the top stays visible on light
+// cards. Used for model outputs (score, probability, expected count); inputs use viridis.
+export const PLASMA = ["#0d0887", "#4c02a1", "#7e03a8", "#a82296", "#cc4778", "#e16462", "#f2844b", "#fca636"];
 export const VIRIDIS = ["#440154", "#443983", "#31688e", "#21918c", "#35b779", "#90d743", "#fde725"];
 export const NO_DATA = "#3a4152";
 

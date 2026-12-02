@@ -212,3 +212,29 @@ def test_stretch_rgb_uses_one_scale_for_before_and_after() -> None:
     b, a = stretch_rgb([before, after])
     assert (b[..., :3] < a[1, 1, :3]).all()  # brighter scene stays brighter: no per-image normalisation
     assert a[0, 0, 3] == 0 and b[0, 0, 3] == 255
+
+
+def test_building_heights_prefer_measured_then_floors_then_default():
+    import numpy as np
+
+    from replica_pipeline.web_layers import DEFAULT_HEIGHT_M, building_heights
+
+    h, src = building_heights(np.array([12.0, np.nan, np.nan, 0.0]), np.array([2.0, 4.0, np.nan, np.nan]))
+    assert h.tolist() == [12.0, 12.0, DEFAULT_HEIGHT_M, DEFAULT_HEIGHT_M]
+    assert src.tolist() == [0, 1, 2, 2]
+
+
+def test_encode_ring_roundtrip():
+    from replica_pipeline.web_layers import COORD_SCALE, encode_ring
+
+    origin = (-75.7, 4.8)
+    ring = [(-75.69, 4.81), (-75.6899, 4.81), (-75.6899, 4.8101), (-75.69, 4.81)]
+    enc = encode_ring(ring, origin)
+    x, y = enc[0], enc[1]
+    pts = [(x, y)]
+    for i in range(2, len(enc), 2):
+        x, y = x + enc[i], y + enc[i + 1]
+        pts.append((x, y))
+    back = [(origin[0] + a * COORD_SCALE, origin[1] + b * COORD_SCALE) for a, b in pts]
+    for (a, b), (c, d) in zip(back, ring[:-1], strict=True):
+        assert abs(a - c) < 1e-6 and abs(b - d) < 1e-6

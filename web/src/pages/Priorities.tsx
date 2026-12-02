@@ -70,11 +70,11 @@ export default function Priorities({ index, params }: { index: Index; params: Re
     : null;
 
   return (
-    <section id="priorities" aria-labelledby="priorities-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-5 border-t border-line px-6 py-12">
+    <section id="priorities" aria-labelledby="priorities-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-6 px-6 py-16">
       <SectionHeader id="priorities-title" kicker={t("sec.priorities")} title={t("prio.title")} intro={t("prio.intro")} />
 
       {pr && worst && (
-        <div className="space-y-2 rounded-lg border border-warn/60 bg-panel p-4 text-sm">
+        <div className="card reveal space-y-2 border-l-4 !border-l-warn p-5 text-sm">
           <p>
             {t("prio.evidence", {
               share: fmtPct(pr.share_of_cells, lang),
@@ -95,10 +95,10 @@ export default function Priorities({ index, params }: { index: Index; params: Re
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-4 rounded-lg border border-line bg-panel p-4 text-sm">
+      <div className="card reveal flex flex-wrap items-end gap-4 p-5 text-sm" style={{ ["--d" as string]: "100ms" }}>
         <label>
           <span className="mb-1 block text-xs uppercase tracking-wide text-muted">{t("prio.city")}</span>
-          <select className="rounded border border-line bg-panel-2 px-2 py-1.5" value={city} onChange={(e) => set({ city: e.target.value })}>
+          <select className="rounded-lg border border-line bg-panel-2 px-2.5 py-1.5" value={city} onChange={(e) => set({ city: e.target.value })}>
             <option value="all">{t("prio.all")}</option>
             {index.cities.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -115,14 +115,14 @@ export default function Priorities({ index, params }: { index: Index; params: Re
                 role="radio"
                 aria-checked={w === x}
                 onClick={() => set({ w: x })}
-                className={`num rounded border px-2.5 py-1 ${w === x ? "border-accent bg-accent text-bg" : "border-line hover:bg-panel-2"}`}
+                className={`num rounded-full border px-3 py-1 transition-colors ${w === x ? "border-accent bg-accent text-bg" : "border-line hover:bg-panel-2"}`}
               >
                 {fmt(x, 1, lang)}
               </button>
             ))}
           </div>
         </fieldset>
-        <button type="button" onClick={download} disabled={!rows.length} className="ml-auto rounded bg-accent px-3 py-1.5 font-semibold text-bg hover:brightness-110 disabled:opacity-50">
+        <button type="button" onClick={download} disabled={!rows.length} className="btn-gradient ml-auto rounded-xl px-4 py-2 font-semibold disabled:opacity-50">
           {t("prio.download")}
         </button>
         <p className="w-full text-xs text-muted">{t("prio.weightHelp")}</p>
@@ -134,9 +134,9 @@ export default function Priorities({ index, params }: { index: Index; params: Re
       {rows.length > 0 && (
         <>
           <p className="text-sm text-muted">{t("prio.show", { n: Math.min(shown, rows.length), total: rows.length })}</p>
-          <div className="overflow-x-auto rounded-lg border border-line">
+          <div className="card reveal overflow-x-auto">
             <table className="w-full min-w-[46rem] text-left text-sm">
-              <thead className="bg-panel-2 text-xs text-muted">
+              <thead className="bg-panel-2 text-xs uppercase tracking-wide text-muted">
                 <tr>
                   {(["rank", "city", "cell", "priority", "expected", "sdi", "state", "graded"] as const).map((c) => (
                     <th key={c} scope="col" className="p-2">{t(`prio.col.${c}` as Key)}</th>
@@ -144,8 +144,8 @@ export default function Priorities({ index, params }: { index: Index; params: Re
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, shown).map((r) => (
-                  <tr key={r.h3} className="border-t border-line">
+                {rows.slice(0, shown).map((r, i) => (
+                  <tr key={`${r.h3}-${city}-${w}`} className="row-in border-t border-line hover:bg-panel-2/60" style={{ ["--d" as string]: `${Math.min(i % PAGE, 20) * 30}ms` }}>
                     <td className="num p-2 text-muted">{r.rank}</td>
                     <td className="p-2">{cityName(r.city)}</td>
                     <td className="p-2">
@@ -173,7 +173,7 @@ export default function Priorities({ index, params }: { index: Index; params: Re
             </table>
           </div>
           {shown < rows.length && (
-            <button type="button" onClick={() => setShown((n) => n + PAGE)} className="rounded border border-line px-3 py-1.5 text-sm hover:bg-panel-2">
+            <button type="button" onClick={() => setShown((n) => n + PAGE)} className="rounded-xl border border-line bg-panel px-4 py-2 text-sm font-semibold hover:bg-panel-2">
               {t("prio.more")}
             </button>
           )}

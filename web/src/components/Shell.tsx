@@ -57,14 +57,14 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
   };
   const isCurrent = (s: Section) => onHome && active === s;
   const linkClass = (s: Section) =>
-    `rounded px-2.5 py-1.5 hover:bg-panel-2 ${isCurrent(s) ? "text-accent" : "text-ink/90"}`;
+    `rounded-full px-3 py-1.5 transition-colors hover:bg-panel-2 ${isCurrent(s) ? "bg-panel-2 font-semibold text-accent" : "text-ink/80"}`;
 
   const langButton = (
     <button
       type="button"
       onClick={() => setLang(lang === "en" ? "es" : "en")}
       aria-label={`${lang === "en" ? "ES" : "EN"}: ${t("nav.languageLabel")}`}
-      className="rounded border border-line px-2 py-1 text-xs hover:bg-panel-2"
+      className="rounded-full border border-line px-2.5 py-1 text-xs font-medium hover:bg-panel-2"
     >
       {lang === "en" ? "ES" : "EN"}
     </button>
@@ -73,8 +73,8 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
     <a
       href="#/explorer"
       aria-current={page === "explorer" ? "page" : undefined}
-      className={`rounded px-3 py-1.5 text-sm font-semibold ${
-        page === "explorer" ? "border border-accent text-accent" : "bg-accent text-bg hover:brightness-110"
+      className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+        page === "explorer" ? "border border-accent text-accent" : "btn-gradient"
       }`}
     >
       {t("nav.explorer")}
@@ -82,17 +82,29 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
   );
 
   return (
-    <div className={`flex flex-col ${fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh"}`}>
+    <div className={`flex flex-col ${fullHeight ? "theme-dark h-dvh overflow-hidden" : "min-h-dvh"}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-2 focus:text-bg">
         {t("nav.skip")}
       </a>
       <div className={fullHeight ? "" : "sticky top-0 z-30"}>
-        <section aria-label={t("banner.prototype")} className="bg-warn px-4 py-1 text-center text-xs font-semibold text-bg sm:text-sm">
+        <section aria-label={t("banner.prototype")} className="border-b border-warn/20 bg-warn-soft px-4 py-1 text-center text-xs font-semibold text-warn">
           ⚠ {t("banner.prototype")} <span className="hidden font-normal md:inline">{t("banner.detail")}</span>
         </section>
-        <header className="flex items-center gap-3 border-b border-line bg-panel/95 px-4 py-2 backdrop-blur">
+        <header className="flex items-center gap-3 border-b border-line bg-panel/80 px-4 py-2.5 backdrop-blur-xl">
           <a href="#/" onClick={(e) => onSectionClick(e, "landing")} className="flex items-baseline gap-2">
-            <span className="text-lg font-bold tracking-tight text-accent">{t("app.name")}</span>
+            <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+                <defs>
+                  <linearGradient id="logo-g" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stopColor="var(--color-accent)" />
+                    <stop offset="1" stopColor="var(--color-accent-2)" />
+                  </linearGradient>
+                </defs>
+                <path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" fill="url(#logo-g)" />
+                <path d="M12 7.5l3.9 2.25v4.5L12 16.5l-3.9-2.25v-4.5z" fill="#fff" opacity="0.85" />
+              </svg>
+              {t("app.name")}
+            </span>
             <span className="hidden text-xs text-muted xl:inline">{t("app.tagline")}</span>
           </a>
           {/* Desktop: inline links. Mobile: a disclosure menu; the map and language stay visible. */}

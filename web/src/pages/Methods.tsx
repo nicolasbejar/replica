@@ -11,14 +11,14 @@ export default function Methods({ index }: { index: Index }) {
     [t("methods.validation"), t("methods.validationText")],
   ];
   return (
-    <section id="methods" aria-labelledby="methods-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 border-t border-line px-6 py-12">
+    <section id="methods" aria-labelledby="methods-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 px-6 py-16">
       <SectionHeader id="methods-title" kicker={t("sec.methods")} title={t("methods.title")} intro={t("methods.intro")} />
 
-      <section aria-labelledby="sources">
+      <section aria-labelledby="sources" className="reveal">
         <h3 id="sources" className="mb-3 text-lg font-semibold">
           {t("methods.sources")}
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="bg-panel-2 text-muted">
               <tr>
@@ -47,13 +47,13 @@ export default function Methods({ index }: { index: Index }) {
       </section>
 
       {sections.map(([title, body]) => (
-        <section key={title}>
+        <section key={title} className="reveal">
           <h3 className="mb-2 text-lg font-semibold">{title}</h3>
           <p className="text-ink/90">{body}</p>
         </section>
       ))}
 
-      <section>
+      <section className="reveal">
         <h3 className="mb-2 text-lg font-semibold">{t("methods.limitations")}</h3>
         <ul className="list-disc space-y-1 pl-5 text-ink/90">
           {(["methods.lim1", "methods.lim2", "methods.lim3", "methods.lim4", "methods.lim5", "methods.lim6"] as const).map((k) => (

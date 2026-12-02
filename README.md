@@ -273,20 +273,33 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 |---|---|
 | ![Buenaventura coloured by 90% conformal set, with a cell's top SHAP drivers](docs/img/uncertainty.jpg) | ![Validation page with reliability diagram and fairness audit](docs/img/validation.jpg) |
 
-| Explorer: score, labels and cell details | Priorities (CSV export, adjustable weight) | Mobile, Spanish |
+| Damage map in 3D: Overture buildings coloured by their cell's score | Damage map in 2D: score, labels and cell details |
+|---|---|
+| ![Pereira in 3D: extruded Overture building footprints tinted by the out-of-city damage score, a callout over the top-ranked cell, and the city's key numbers along the bottom](docs/img/explorer3d.jpg) | ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) |
+
+| Home page | Priorities (CSV export, adjustable weight) | Mobile, Spanish, 3D |
 |---|---|---|
-| ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) | ![Priorities page](docs/img/priorities.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
+| ![Home page: a hexagon animation of real H3 cells lighting up from the highest-scoring cell](docs/img/landing.jpg) | ![Priorities section](docs/img/priorities.jpg) | ![Damage map on a phone, in Spanish, in 3D](docs/img/mobile.jpg) |
 
 Two views. The **home page** is one scrolling page with four sections, each linkable (`#/priorities`,
 `#/validation`, `#/methods`) and highlighted in the header as you scroll: an overview (event,
 key numbers, how to use the site, findings), priorities (ranked cells with 90% intervals, CSV
 export), validation and model card, and methods & data. The **damage map** (explorer) is a
-separate full-screen view. Every
+separate full-screen view styled as a dark operations dashboard. Every
 number and layer comes from `web/public/data`, written by the pipeline; the browser computes
 nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
 pipeline change that breaks the UI fails the build.
 
-Explorer features: cells coloured by out-of-city damage score, shaking (MMI), service
+The home page opens with a hexagon animation built from a city's real H3 cells: they appear as a
+ripple outwards from the highest-scoring cell, coloured by the same score as the map, and cycle
+through the five cities. Sections and charts animate into place as you scroll (dots slide from the
+chance line to their value, lines draw themselves). Numbers are never counted up: they appear
+already correct. Everything respects `prefers-reduced-motion`.
+
+Damage map features: a **2D / 3D** switch (3D tilts the camera and extrudes ~87,000 Overture building
+footprints, each coloured like the cell it sits in, with a light column over the selected cell);
+floating panels for layers and cell details; a callout pinned to the selected cell; a strip of the
+city's key numbers with a jump to its top-scored cell; cells coloured by out-of-city damage score, shaking (MMI), service
 deprivation or radar change; overlays for Copernicus graded buildings, Microsoft AI for Good
 predictions, the analysed area and MMI contours; Sentinel-2 before/after (and a swipe) and the
 Sentinel-1 change image; a cell panel with every value and the sources behind it; `N` / `P` to
@@ -296,17 +309,25 @@ step through cells by score; English/Spanish; layout for phones.
 
 - **Vite + React + TypeScript.** Vite bundles to plain static files that GitHub Pages can host;
   no server and no API keys.
-- **MapLibre GL** (open source, WebGL) with the keyless **OpenFreeMap** dark basemap. If the
-  basemap is unreachable the map falls back to a plain background and data layers still work.
-- **No deck.gl or PMTiles yet.** About 600 hexagons and 3 MB of data render fine with MapLibre's
-  own layers and GeoJSON; both would add weight without benefit at this size. PMTiles becomes
-  worthwhile if the pipeline grows to many more cities.
+- **MapLibre GL** (open source, WebGL) with the keyless **OpenFreeMap** basemaps (dark for the
+  map, light for the home page). If a basemap is unreachable the map falls back to a plain
+  background and data layers still work. 3D uses MapLibre's own `fill-extrusion` layer.
+- **3D buildings without tiles.** The pipeline writes each city's footprints in a compact form
+  (integer coordinate deltas at ~0.1 m, plus cell index and height in decimetres): 4 MB in total,
+  1.4 MB gzipped, fetched only when 3D is switched on and decoded in the browser into GeoJSON. A
+  contract test decodes the real files. PMTiles or deck.gl would add weight without benefit at
+  this size; they become worthwhile with many more cities.
 - **Imagery is pre-rendered by the pipeline** as small WebP files with known bounds, instead of
   streaming tiles from a live service: reproducible, and no runtime dependency on a tile API.
 - **Hash routing** (`#/explorer?city=…`), because GitHub Pages cannot route arbitrary paths to a
   single-page app; every explorer state is a shareable URL.
-- **Colour:** cividis for the score and viridis for other magnitudes (perceptually uniform,
-  colour-blind safe), fixed domains so colours compare across cities; the point colours were
+- **Theme:** light lavender for reading, dark "control room" for the map. Both are the same
+  CSS variables, switched by one class, and text meets WCAG AA in both. Fonts (Inter, JetBrains
+  Mono) are bundled, so there are no third-party font requests.
+- **Colour:** plasma for model outputs (score, probability, expected count) and viridis for
+  inputs (shaking, deprivation, radar change). Both are perceptually uniform and colour-blind
+  safe, and a test checks that each gets brighter monotonically. Domains are fixed so colours
+  compare across cities; the point colours were
   checked with a colour-vision validator, and grade is also encoded by size.
 - Two MapLibre 6 pitfalls are documented in code: its worker module must be registered with
   `setWorkerUrl`, and `.maplibregl-map` forces `position: relative`, so its container needs an
@@ -437,6 +458,10 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
   Service Deprivation Index from the raw counts. It covers only the Copernicus areas.
 - **Footprints are post-event.** Only Overture releases from October 2026 onward are still hosted;
   a few collapsed buildings may already be missing.
+- **3D building heights are mostly estimated.** Overture has a measured height for under 1% of
+  these buildings and a floor count for about 30%; floors are drawn at 3 m each and the rest as a
+  single 3 m storey. The map's legend gives the share for each city. Footprints show what stood
+  there, not what was damaged.
 - **ShakeMap resolution is ~1 km**, so shaking varies little within one city; its value is mostly
   across cities.
 - The site loads its basemap from OpenFreeMap at runtime (the only external request).

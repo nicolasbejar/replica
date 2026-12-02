@@ -19,6 +19,7 @@ from rasterio.transform import from_bounds
 from . import sources
 from .config import city_config, get_paths, load_config
 from .export import DISCLAIMER, _clean, _meta
+from .grid import assign_lonlat
 
 log = logging.getLogger(__name__)
 
@@ -375,6 +376,94 @@ def export_imagery(city: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- index
 
 
+# --------------------------------------------------------------------------- 3D buildings
+
+FLOOR_HEIGHT_M = 3.0
+DEFAULT_HEIGHT_M = 3.0  # one storey, used when Overture has neither height nor floor count
+COORD_SCALE = 1e-6  # degrees per integer unit (~0.1 m)
+HEIGHT_SOURCES = ("measured", "floors", "default")
+
+
+def building_heights(height: np.ndarray, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Height in metres and its source code (0 measured, 1 floors x 3 m, 2 one-storey default)."""
+    h = np.asarray(height, dtype=float)
+    f = np.asarray(floors, dtype=float)
+    has_h = np.isfinite(h) & (h > 0)
+    has_f = ~has_h & np.isfinite(f) & (f > 0)
+    out = np.where(has_h, h, np.where(has_f, f * FLOOR_HEIGHT_M, DEFAULT_HEIGHT_M))
+    src = np.where(has_h, 0, np.where(has_f, 1, 2)).astype(int)
+    return np.clip(out, 2.0, 200.0), src
+
+
+def encode_ring(ring: list[tuple[float, float]], origin: tuple[float, float]) -> list[int]:
+    """Quantize a ring (closing point dropped) to integer offsets: first vertex absolute, then deltas."""
+    pts = [(round((x - origin[0]) / COORD_SCALE), round((y - origin[1]) / COORD_SCALE)) for x, y in ring[:-1]]
+    out = [pts[0][0], pts[0][1]]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
+        out += [x1 - x0, y1 - y0]
+    return out
+
+
+def export_buildings3d(city: str) -> int:
+    """Overture footprints inside the city's exported cells, in a compact quantized form.
+
+    The browser decodes this into GeoJSON for MapLibre fill-extrusion. Heights come from
+    Overture `height`, else `num_floors` x 3 m, else a one-storey default; the source of each
+    height is kept so the site can say how much of the skyline is estimated.
+    """
+    paths = get_paths()
+    release = load_config()["overture"]["release"]
+    cells = json.loads((paths.web / city / "cells.geojson").read_text())["features"]
+    cell_ids = [f["properties"]["h3"] for f in cells]
+    cell_index = {c: i for i, c in enumerate(cell_ids)}
+    b = sources.load_buildings(city)
+    b = b[b.geometry.notna() & ~b.geometry.is_empty].to_crs("EPSG:4326")
+    cent = b.geometry.representative_point()
+    h3ids = assign_lonlat(cent.x.to_numpy(), cent.y.to_numpy(), load_config()["grid"]["h3_resolution"])
+    keep = np.array([c in cell_index for c in h3ids])
+    b, h3ids = b[keep], h3ids[keep]
+    metric = load_config()["grid"]["metric_crs"]
+    geoms = b.geometry.to_crs(metric).simplify(0.5, preserve_topology=True).to_crs("EPSG:4326")
+    heights, src = building_heights(
+        b["height"].to_numpy(dtype=float) if "height" in b else np.full(len(b), np.nan),
+        b["num_floors"].to_numpy(dtype=float) if "num_floors" in b else np.full(len(b), np.nan),
+    )
+    xs = [c[0] for f in cells for c in f["geometry"]["coordinates"][0]]
+    ys = [c[1] for f in cells for c in f["geometry"]["coordinates"][0]]
+    origin = (round(min(xs), 4), round(min(ys), 4))
+    rows: list[list[int]] = []
+    counts = [0, 0, 0]
+    for g, h, s, c in zip(geoms, heights, src, h3ids, strict=True):
+        if g is None or g.is_empty:
+            continue
+        poly = max(g.geoms, key=lambda p: p.area) if g.geom_type == "MultiPolygon" else g
+        if poly.geom_type != "Polygon" or len(poly.exterior.coords) < 4:
+            continue
+        rows.append([cell_index[c], round(float(h) * 10), int(s), *encode_ring(list(poly.exterior.coords), origin)])
+        counts[int(s)] += 1
+    _write(
+        paths.web / city / "buildings3d.json",
+        {
+            "metadata": {
+                "disclaimer": DISCLAIMER,
+                "source": f"Overture Maps Foundation, buildings theme, release {release} (ODbL)",
+                "n_buildings": len(rows),
+                "height_sources": dict(zip(HEIGHT_SOURCES, counts, strict=True)),
+                "floor_height_m": FLOOR_HEIGHT_M,
+                "default_height_m": DEFAULT_HEIGHT_M,
+                "coord_scale": COORD_SCALE,
+                "origin": list(origin),
+                "format": "buildings: [cell index, height in decimetres, height source (0 measured, 1 floors, "
+                "2 default), x0, y0, dx1, dy1, ...] with x, y in coord_scale degrees from origin",
+            },
+            "cells": cell_ids,
+            "buildings": rows,
+        },
+    )
+    log.info("%s: %d buildings for 3D (%s)", city, len(rows), counts)
+    return len(rows)
+
+
 def export_index() -> None:
     cfg = load_config()
     paths = get_paths()
@@ -404,6 +493,8 @@ def export_index() -> None:
             layers += ["imagery"]
         if (paths.web / city / "drivers.json").exists():
             layers += ["uncertainty", "drivers"]
+        if (paths.web / city / "buildings3d.json").exists():
+            layers += ["buildings3d"]
         loco = multi["labels"]["y_confirmed"]["loco"]["lgbm_all"]["per_city"][city]
         cities.append(
             {
@@ -488,5 +579,6 @@ def export_web(with_imagery: bool = True) -> None:
         export_microsoft(city)
         if with_imagery:
             export_imagery(city)
+        export_buildings3d(city)
     export_shakemap()
     export_index()

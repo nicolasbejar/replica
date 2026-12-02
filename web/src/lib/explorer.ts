@@ -1,11 +1,12 @@
 // Pure explorer logic (no map, no DOM) so it can be unit-tested.
-import { CIVIDIS, VIRIDIS, type Scale } from "./colors";
+import { PLASMA, VIRIDIS, type Scale } from "./colors";
 import type { CellProps, CityMeta, Feature, Index, Polygon } from "./data";
 import type { Key } from "./i18n";
 
 export type CellLayer = "score" | "prob" | "count" | "uncertainty" | "mmi" | "sdi" | "s1" | "none";
 export type Imagery = "none" | "before" | "after" | "swipe" | "s1";
 export type Overlay = "labels" | "microsoft" | "analysed" | "mmi";
+export type View = "2d" | "3d";
 
 export interface LayerDef {
   id: Exclude<CellLayer, "none" | "uncertainty">;
@@ -18,9 +19,9 @@ export interface LayerDef {
 
 // Fixed domains, identical for every city, so colours are comparable across cities.
 export const CELL_LAYERS: LayerDef[] = [
-  { id: "score", prop: "p_loco_lgbm", scale: { palette: CIVIDIS, domain: [0, 1] }, label: "explorer.layer.score", digits: 2, note: "legend.score.note" },
-  { id: "prob", prop: "p_cal", scale: { palette: CIVIDIS, domain: [0, 1] }, label: "explorer.layer.prob", digits: 2, note: "legend.prob.note" },
-  { id: "count", prop: "count_pred", scale: { palette: VIRIDIS, domain: [0, 5] }, label: "explorer.layer.count", digits: 0, note: "legend.count.note" },
+  { id: "score", prop: "p_loco_lgbm", scale: { palette: PLASMA, domain: [0, 1] }, label: "explorer.layer.score", digits: 2, note: "legend.score.note" },
+  { id: "prob", prop: "p_cal", scale: { palette: PLASMA, domain: [0, 1] }, label: "explorer.layer.prob", digits: 2, note: "legend.prob.note" },
+  { id: "count", prop: "count_pred", scale: { palette: PLASMA, domain: [0, 5] }, label: "explorer.layer.count", digits: 0, note: "legend.count.note" },
   { id: "mmi", prop: "mmi", scale: { palette: VIRIDIS, domain: [6, 8.5] }, label: "explorer.layer.mmi", digits: 1 },
   { id: "sdi", prop: "sdi", scale: { palette: VIRIDIS, domain: [0, 1] }, label: "explorer.layer.sdi", digits: 2 },
   { id: "s1", prop: "s1_vv_absz_mean", scale: { palette: VIRIDIS, domain: [0.8, 2] }, label: "explorer.layer.s1", digits: 2 },
@@ -36,6 +37,8 @@ export interface ExplorerState {
   imagery: Imagery;
   overlays: Overlay[];
   cell: string | null;
+  /** 3D: tilted camera with extruded Overture buildings coloured by their cell. */
+  view: View;
 }
 
 export function parseState(params: Record<string, string>, index: Index): ExplorerState {
@@ -49,13 +52,15 @@ export function parseState(params: Record<string, string>, index: Index): Explor
       ? DEFAULT_OVERLAYS
       : (params.ov.split(",").filter((o) => OVERLAYS.includes(o as Overlay)) as Overlay[]);
   const cell = params.cell && /^[0-9a-f]{15}$/.test(params.cell) ? params.cell : null;
-  return { city, layer, imagery, overlays, cell };
+  const view: View = params.v === "3d" ? "3d" : "2d";
+  return { city, layer, imagery, overlays, cell, view };
 }
 
 export function toParams(s: ExplorerState): Record<string, string> {
   const p: Record<string, string> = { city: s.city, layer: s.layer, ov: s.overlays.join(",") };
   if (s.imagery !== "none") p.img = s.imagery;
   if (s.cell) p.cell = s.cell;
+  if (s.view === "3d") p.v = "3d";
   return p;
 }
 

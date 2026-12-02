@@ -16,7 +16,7 @@ const RANKINGS = ["model_expected_count", "model_count_x_(1+sdi)", "baseline_exp
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
+    <section className="reveal space-y-3">
       <h3 className="text-lg font-semibold">{title}</h3>
       {note && <p className="text-sm text-muted">{note}</p>}
       {children}
@@ -43,7 +43,7 @@ export default function Validation({ index }: { index: Index }) {
 
   if (error || !m4 || !mc)
     return (
-      <section id="validation" aria-labelledby="validation-title" className="mx-auto min-h-[60vh] max-w-6xl scroll-mt-20 space-y-6 border-t border-line px-6 py-12">
+      <section id="validation" aria-labelledby="validation-title" className="mx-auto min-h-[60vh] max-w-6xl scroll-mt-20 space-y-6 px-6 py-16">
         <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
         {error ? <p role="alert" className="text-danger">{t("explorer.error")} {error}</p> : <p className="text-muted">{t("explorer.loading")}</p>}
       </section>
@@ -54,7 +54,7 @@ export default function Validation({ index }: { index: Index }) {
   const share = fmtPct(m4.prioritization.share_of_cells, lang);
 
   return (
-    <section id="validation" aria-labelledby="validation-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 border-t border-line px-6 py-12">
+    <section id="validation" aria-labelledby="validation-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 px-6 py-16">
       <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
 
       <Section title={t("val.card")}>
@@ -76,7 +76,7 @@ export default function Validation({ index }: { index: Index }) {
             ...Object.entries(conf.loco.lgbm_all!.per_city).map(([c, v]) => ({ label: cityName(c), m: v.auc })),
           ]}
         />
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-[44rem] text-left text-xs">
             <thead className="bg-panel-2 text-muted">
               <tr>
@@ -118,7 +118,7 @@ export default function Validation({ index }: { index: Index }) {
       </Section>
 
       <Section title={t("val.conformal")} note={t("val.conformalNote")}>
-        <div className="max-w-xl overflow-x-auto rounded-lg border border-line">
+        <div className="max-w-xl card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-panel-2 text-xs text-muted">
               <tr>
@@ -164,7 +164,7 @@ export default function Validation({ index }: { index: Index }) {
       </Section>
 
       <Section title={t("val.prio", { share })} note={t("val.prioNote")}>
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-[44rem] text-left text-xs">
             <thead className="bg-panel-2 text-muted">
               <tr>

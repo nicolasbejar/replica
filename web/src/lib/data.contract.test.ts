@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { checkBuildings, decodeBuildings, defaultHeightShare } from "./buildings";
 import { checkCells, checkIndex, type Imagery, type Index } from "./data";
 import type { Key } from "./i18n";
 import { DICTS } from "./i18n";
@@ -49,6 +50,27 @@ describe.each(index.cities.map((c) => [c.id, c] as const))("city %s", (id, city)
   it("graded points in labels.geojson are all inside the cell counts", () => {
     const labels = read(`${id}/labels.geojson`) as { features: unknown[] };
     expect(labels.features.length).toBeGreaterThanOrEqual(city.n_graded_buildings);
+  });
+  it("3D buildings decode inside the city box and sit in exported cells", () => {
+    if (!city.layers.includes("buildings3d")) return;
+    const file = checkBuildings(read(`${id}/buildings3d.json`));
+    const cells = checkCells(read(`${id}/cells.geojson`));
+    const props = new Map(cells.features.map((f) => [f.properties.h3, f.properties]));
+    const feats = decodeBuildings(file, props);
+    expect(feats.length).toBe(file.metadata.n_buildings);
+    const s = file.metadata.height_sources;
+    expect(s.measured + s.floors + s.default).toBe(feats.length);
+    expect(defaultHeightShare(file)).toBeGreaterThanOrEqual(0);
+    const [w, so, e, n] = city.bbox;
+    for (const f of feats.slice(0, 2000)) {
+      expect(props.has(f.properties.h3)).toBe(true);
+      expect(f.properties.height).toBeGreaterThanOrEqual(2);
+      const [x, y] = f.geometry.coordinates[0]![0]!;
+      expect(x!).toBeGreaterThan(w - 0.01);
+      expect(x!).toBeLessThan(e + 0.01);
+      expect(y!).toBeGreaterThan(so - 0.01);
+      expect(y!).toBeLessThan(n + 0.01);
+    }
   });
   it("imagery bounds are a valid lon/lat box around the cells", () => {
     if (!city.layers.includes("imagery")) return;

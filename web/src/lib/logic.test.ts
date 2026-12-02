@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CIVIDIS, NO_DATA, VIRIDIS, colorAt, fillExpression, luminance } from "./colors";
+import { CIVIDIS, NO_DATA, PLASMA, VIRIDIS, colorAt, fillExpression, luminance } from "./colors";
 import type { CellProps, Feature, Index, Polygon } from "./data";
 import { CELL_LAYERS, DEFAULT_OVERLAYS, cellSources, centroid, orderByScore, parseState, step, toParams } from "./explorer";
 import { fmt, fmtInterval, fmtProb, mmiRoman, rankOf } from "./format";
@@ -7,7 +7,7 @@ import { DICTS, translate } from "./i18n";
 import { parseHash, toHash } from "./router";
 
 describe("colour scales", () => {
-  it.each([["cividis", CIVIDIS], ["viridis", VIRIDIS]])("%s gets brighter monotonically", (_, pal) => {
+  it.each([["cividis", CIVIDIS], ["viridis", VIRIDIS], ["plasma", PLASMA]])("%s gets brighter monotonically", (_, pal) => {
     const lum = pal.map(luminance);
     for (let i = 1; i < lum.length; i++) expect(lum[i]!).toBeGreaterThan(lum[i - 1]!);
   });
@@ -97,10 +97,10 @@ describe("explorer logic", () => {
   const index = { cities: [{ id: "pereira" }, { id: "cali" }] } as unknown as Index;
   it("falls back to safe defaults for bad URL parameters", () => {
     const s = parseState({ city: "atlantis", layer: "nope", img: "x", cell: "not-a-cell" }, index);
-    expect(s).toEqual({ city: "pereira", layer: "score", imagery: "none", overlays: DEFAULT_OVERLAYS, cell: null });
+    expect(s).toEqual({ city: "pereira", layer: "score", imagery: "none", overlays: DEFAULT_OVERLAYS, cell: null, view: "2d" });
   });
   it("round-trips state through URL parameters", () => {
-    const s = { city: "cali", layer: "mmi" as const, imagery: "swipe" as const, overlays: ["labels" as const], cell: "8966e643453ffff" };
+    const s = { city: "cali", layer: "mmi" as const, imagery: "swipe" as const, overlays: ["labels" as const], cell: "8966e643453ffff", view: "3d" as const };
     expect(parseState(toParams(s), index)).toEqual(s);
   });
   it("orders cells by score and skips unscored ones", () => {
@@ -123,7 +123,7 @@ describe("explorer logic", () => {
   it("every cell layer has a fixed domain and a colour-blind-safe palette", () => {
     for (const l of CELL_LAYERS) {
       expect(l.scale.domain[1]).toBeGreaterThan(l.scale.domain[0]);
-      expect([CIVIDIS, VIRIDIS]).toContain(l.scale.palette);
+      expect([PLASMA, VIRIDIS]).toContain(l.scale.palette);
     }
   });
 });
