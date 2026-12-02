@@ -3,13 +3,9 @@ import { Shell } from "./components/Shell";
 import type { Index, Lang } from "./lib/data";
 import { checkIndex, fetchJson } from "./lib/data";
 import { I18nContext, initialLang, translate, type I18n } from "./lib/i18n";
-import { useRoute } from "./lib/router";
+import { isHomeSection, useRoute } from "./lib/router";
 import Explorer from "./pages/Explorer";
-import Landing from "./pages/Landing";
-import Methods from "./pages/Methods";
-import Priorities from "./pages/Priorities";
-import V1 from "./pages/V1";
-import Validation from "./pages/Validation";
+import Home from "./pages/Home";
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang);
@@ -49,18 +45,10 @@ export default function App() {
           <p className="p-6 text-muted" aria-live="polite">
             {translate(lang, "explorer.loading")}
           </p>
-        ) : route.page === "explorer" ? (
+        ) : route.page === "explorer" || !isHomeSection(route.page) ? (
           <Explorer index={index} params={route.params} />
-        ) : route.page === "priorities" ? (
-          <Priorities index={index} params={route.params} />
-        ) : route.page === "validation" ? (
-          <Validation index={index} />
-        ) : route.page === "v1" ? (
-          <V1 index={index} />
-        ) : route.page === "methods" ? (
-          <Methods index={index} />
         ) : (
-          <Landing index={index} />
+          <Home index={index} page={route.page} params={route.params} />
         )}
       </Shell>
     </I18nContext.Provider>

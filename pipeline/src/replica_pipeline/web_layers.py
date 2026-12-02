@@ -474,9 +474,9 @@ def export_index() -> None:
         },
         "calibration_note": {
             "en": "Calibrated on the other cities. Calibration does not transfer well between cities: "
-            "see the Validation page before reading these as probabilities.",
+            "see the Validation section before reading these as probabilities.",
             "es": "Calibrada con las otras ciudades. La calibración no se transfiere bien entre ciudades: "
-            "consulte la página de Validación antes de leerla como probabilidad.",
+            "consulte la sección de Validación antes de leerla como probabilidad.",
         },
     }
     _write(paths.web / "index.json", index)

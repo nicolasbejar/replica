@@ -158,3 +158,13 @@ describe("prioritization", () => {
     expect(lines[2]).toBe("1,x,a,1.481,0.000,12.000,1.235,0.200,uncertain,true,1,1.0");
   });
 });
+
+describe("home sections", () => {
+  it("treats every page but the explorer as a section of the home page", async () => {
+    const { isHomeSection, sectionId, parseHash } = await import("./router");
+    expect(isHomeSection("explorer")).toBe(false);
+    for (const p of ["landing", "priorities", "validation", "methods"] as const) expect(isHomeSection(p)).toBe(true);
+    expect(sectionId("landing")).toBe("overview");
+    expect(parseHash("#/v1").page).toBe("landing");
+  });
+});

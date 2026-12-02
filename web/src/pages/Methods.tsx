@@ -1,3 +1,4 @@
+import { SectionHeader } from "../components/SectionHeader";
 import { REPO_URL } from "../components/Shell";
 import type { Index } from "../lib/data";
 import { useI18n } from "../lib/i18n";
@@ -10,16 +11,13 @@ export default function Methods({ index }: { index: Index }) {
     [t("methods.validation"), t("methods.validationText")],
   ];
   return (
-    <article className="mx-auto max-w-5xl space-y-8 p-6">
-      <header>
-        <h1 className="text-3xl font-bold">{t("methods.title")}</h1>
-        <p className="mt-2 text-ink/90">{t("methods.intro")}</p>
-      </header>
+    <section id="methods" aria-labelledby="methods-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 border-t border-line px-6 py-12">
+      <SectionHeader id="methods-title" kicker={t("sec.methods")} title={t("methods.title")} intro={t("methods.intro")} />
 
       <section aria-labelledby="sources">
-        <h2 id="sources" className="mb-3 text-xl font-semibold">
+        <h3 id="sources" className="mb-3 text-lg font-semibold">
           {t("methods.sources")}
-        </h2>
+        </h3>
         <div className="overflow-x-auto rounded-lg border border-line">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="bg-panel-2 text-muted">
@@ -50,13 +48,13 @@ export default function Methods({ index }: { index: Index }) {
 
       {sections.map(([title, body]) => (
         <section key={title}>
-          <h2 className="mb-2 text-xl font-semibold">{title}</h2>
+          <h3 className="mb-2 text-lg font-semibold">{title}</h3>
           <p className="text-ink/90">{body}</p>
         </section>
       ))}
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold">{t("methods.limitations")}</h2>
+        <h3 className="mb-2 text-lg font-semibold">{t("methods.limitations")}</h3>
         <ul className="list-disc space-y-1 pl-5 text-ink/90">
           {(["methods.lim1", "methods.lim2", "methods.lim3", "methods.lim4", "methods.lim5", "methods.lim6"] as const).map((k) => (
             <li key={k}>{t(k)}</li>
@@ -73,6 +71,6 @@ export default function Methods({ index }: { index: Index }) {
           {t("methods.generated", { date: index.meta.generated_utc.slice(0, 10), commit: index.meta.pipeline_commit })}
         </span>
       </p>
-    </article>
+    </section>
   );
 }

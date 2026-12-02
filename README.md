@@ -54,7 +54,7 @@ intervals. They are copied from the generated tables further down.
 | M2 All labelled cities, LightGBM, leave-one-city-out validation, label-agreement filtering | ✅ |
 | M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ |
 | M4 Calibration, conformal sets and intervals, fairness audit, prioritization, SHAP | ✅ |
-| M5 Reproducibility check, accessibility audit, "What failed in v1", deployment workflow | ✅ (the site publishes once the repository is public) |
+| M5 Reproducibility check, accessibility audit, deployment to GitHub Pages | ✅ |
 
 ## Findings
 
@@ -277,7 +277,11 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 |---|---|---|
 | ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) | ![Priorities page](docs/img/priorities.jpg) | ![Explorer on a phone, in Spanish](docs/img/mobile.jpg) |
 
-Six pages: a short story with key numbers and findings, the explorer, priorities (ranked cells with 90% intervals, CSV export), validation and model card, what failed in v1, and methods & data. Every
+Two views. The **home page** is one scrolling page with four sections, each linkable (`#/priorities`,
+`#/validation`, `#/methods`) and highlighted in the header as you scroll: an overview (event,
+key numbers, how to use the site, findings), priorities (ranked cells with 90% intervals, CSV
+export), validation and model card, and methods & data. The **damage map** (explorer) is a
+separate full-screen view. Every
 number and layer comes from `web/public/data`, written by the pipeline; the browser computes
 nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
 pipeline change that breaks the UI fails the build.

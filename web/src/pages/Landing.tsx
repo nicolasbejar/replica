@@ -122,67 +122,96 @@ function PerCityChart({ index }: { index: Index }) {
   );
 }
 
+function Step({ n, title, text, href, cta }: { n: number; title: string; text: string; href: string; cta: string }) {
+  return (
+    <li className="flex flex-col rounded-lg border border-line bg-panel p-5">
+      <span className="num flex h-7 w-7 items-center justify-center rounded-full border border-accent text-sm text-accent" aria-hidden>
+        {n}
+      </span>
+      <h3 className="mt-3 font-semibold">{title}</h3>
+      <p className="mt-1 flex-1 text-sm text-ink/80">{text}</p>
+      <a href={href} className="mt-4 text-sm font-semibold text-accent hover:underline">
+        {cta} →
+      </a>
+    </li>
+  );
+}
+
 export default function Landing({ index }: { index: Index }) {
   const { t, lang } = useI18n();
   const h = index.headline;
   const worst = [...index.cities].sort((a, b) => a.loco_auc_confirmed.value - b.loco_auc_confirmed.value)[0]!;
   return (
-    <div className="grid-bg">
-      <section className="grid md:h-[70vh] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
+    <section id="overview" aria-labelledby="overview-title" className="grid-bg scroll-mt-20">
+      <div className="grid md:min-h-[68vh] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="flex flex-col justify-center gap-5 p-6 md:p-10">
           <p className="num text-xs uppercase tracking-widest text-accent">{t("landing.kicker")}</p>
-          <h1 className="text-3xl font-bold leading-tight md:text-4xl">{t("landing.title")}</h1>
-          <p className="text-ink/90">
+          <h1 id="overview-title" className="text-3xl font-bold leading-tight md:text-4xl">
+            {t("landing.title")}
+          </h1>
+          <p className="text-lg text-ink/90">
             {t("landing.p1", { mag: fmt(index.event.magnitude, 1, lang), km: fmt(index.event.depth_km, 0, lang) })}
           </p>
-          <p className="text-ink/90">{t("landing.p2")}</p>
-          <p className="text-ink/90">{t("landing.p3")}</p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <p className="text-ink/80">{t("landing.what", { n: index.cities.length })}</p>
+          <div className="flex flex-wrap gap-3 pt-1">
             <a href="#/explorer" className="rounded bg-accent px-4 py-2 font-semibold text-bg hover:brightness-110">
               {t("landing.cta")}
             </a>
-            <a href="#/methods" className="rounded border border-line px-4 py-2 hover:bg-panel-2">
-              {t("landing.methods")}
+            <a href="#/priorities" className="rounded border border-line px-4 py-2 hover:bg-panel-2">
+              {t("landing.ctaPriorities")}
             </a>
           </div>
         </div>
         <HeroMap index={index} />
-      </section>
+      </div>
 
-      <section className="mx-auto grid max-w-6xl gap-4 p-6 md:grid-cols-3" aria-label="Key numbers">
-        <Stat value={fmtInt(h.graded_buildings, lang)} label={t("landing.stat1.label", { n: h.n_cities })} />
-        <Stat value={fmtInt(h.labelled_cells, lang)} label={t("landing.stat2.label")} />
-        <Stat
-          value={fmtInterval(h.loco_macro_auc_confirmed, 2, lang)}
-          label={t("landing.stat3.label")}
-          note={t("landing.stat3.note", { city: worst.name, auc: fmt(worst.loco_auc_confirmed.value, 2, lang) })}
-        />
-      </section>
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-10 md:grid-cols-2">
-        <div>
-          <h2 className="mb-3 text-xl font-semibold">{t("landing.findings")}</h2>
-          <ul className="list-disc space-y-2 pl-5 text-ink/90">
-            <li>{t("landing.f1")}</li>
-            <li>{t("landing.f2")}</li>
-            <li>{t("landing.f3")}</li>
-            {h.capture_top20 && (
-              <li>
-                {t("landing.f4", {
-                  model: fmtPct(h.capture_top20.model_expected_count, lang),
-                  share: fmtPct(h.capture_top20.share_of_cells, lang),
-                  exposure: fmtPct(h.capture_top20.baseline_exposure_buildings, lang),
-                  worst: fmtPct(h.capture_top20.worst_value, lang),
-                  city: index.cities.find((c) => c.id === h.capture_top20!.worst_city)?.name ?? h.capture_top20.worst_city,
-                })}{" "}
-                <a className="text-accent underline" href="#/validation">{t("nav.validation")}</a>
-              </li>
-            )}
-            <li>{t("landing.f5")}</li>
-          </ul>
+      <div className="mx-auto max-w-6xl space-y-10 px-6 py-10">
+        <div className="grid gap-4 md:grid-cols-3" role="group" aria-label={t("landing.keyNumbers")}>
+          <Stat value={fmtInt(h.graded_buildings, lang)} label={t("landing.stat1.label", { n: h.n_cities })} />
+          <Stat value={fmtInt(h.labelled_cells, lang)} label={t("landing.stat2.label")} />
+          <Stat
+            value={fmtInterval(h.loco_macro_auc_confirmed, 2, lang)}
+            label={t("landing.stat3.label")}
+            note={t("landing.stat3.note", { city: worst.name, auc: fmt(worst.loco_auc_confirmed.value, 2, lang) })}
+          />
         </div>
-        <PerCityChart index={index} />
-      </section>
-    </div>
+
+        <div>
+          <h2 className="mb-4 text-xl font-semibold">{t("landing.howTitle")}</h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            <Step n={1} title={t("landing.how1.title")} text={t("landing.how1.text")} href="#/explorer" cta={t("landing.cta")} />
+            <Step n={2} title={t("landing.how2.title")} text={t("landing.how2.text")} href="#/priorities" cta={t("landing.ctaPriorities")} />
+            <Step n={3} title={t("landing.how3.title")} text={t("landing.how3.text")} href="#/validation" cta={t("landing.ctaValidation")} />
+          </ol>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <div>
+            <h2 className="mb-3 text-xl font-semibold">{t("landing.findings")}</h2>
+            <ul className="list-disc space-y-2 pl-5 text-ink/90">
+              <li>{t("landing.f1")}</li>
+              <li>{t("landing.f2")}</li>
+              <li>{t("landing.f3")}</li>
+              {h.capture_top20 && (
+                <li>
+                  {t("landing.f4", {
+                    model: fmtPct(h.capture_top20.model_expected_count, lang),
+                    share: fmtPct(h.capture_top20.share_of_cells, lang),
+                    exposure: fmtPct(h.capture_top20.baseline_exposure_buildings, lang),
+                    worst: fmtPct(h.capture_top20.worst_value, lang),
+                    city: index.cities.find((c) => c.id === h.capture_top20!.worst_city)?.name ?? h.capture_top20.worst_city,
+                  })}
+                </li>
+              )}
+              <li>
+                {t("landing.f5")}{" "}
+                <a className="text-accent underline" href="#/validation">{t("landing.ctaValidation")}</a>
+              </li>
+            </ul>
+          </div>
+          <PerCityChart index={index} />
+        </div>
+      </div>
+    </section>
   );
 }

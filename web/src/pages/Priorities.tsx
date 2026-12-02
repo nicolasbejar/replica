@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SectionHeader } from "../components/SectionHeader";
 import { CONFORMAL_COLORS } from "../lib/colors";
 import type { CellCollection, Index, M4Metrics } from "../lib/data";
 import { checkCells, fetchJson } from "../lib/data";
@@ -7,13 +8,24 @@ import { fmt, fmtPct } from "../lib/format";
 import { useI18n, type Key } from "../lib/i18n";
 import { navigate } from "../lib/router";
 
-const PAGE = 50;
+const PAGE = 20;
 const WEIGHTS = [0, 0.5, 1, 1.5, 2];
 
 export default function Priorities({ index, params }: { index: Index; params: Record<string, string> }) {
   const { t, lang } = useI18n();
-  const w = WEIGHTS.includes(Number(params.w)) ? Number(params.w) : 1;
-  const city = index.cities.some((c) => c.id === params.city) ? params.city! : "all";
+  // Filters live in component state (so scrolling to another section keeps them) and are
+  // mirrored into the URL so a filtered list can be shared.
+  const readW = (p: Record<string, string>) => (WEIGHTS.includes(Number(p.w)) ? Number(p.w) : 1);
+  const readCity = (p: Record<string, string>) => (index.cities.some((c) => c.id === p.city) ? p.city! : "all");
+  const [w, setW] = useState(() => readW(params));
+  const [city, setCity] = useState(() => readCity(params));
+  const paramsKey = JSON.stringify(params);
+  useEffect(() => {
+    const p = JSON.parse(paramsKey) as Record<string, string>;
+    if ("w" in p) setW(readW(p));
+    if ("city" in p) setCity(readCity(p));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramsKey]);
   const [cells, setCells] = useState<Record<string, CellCollection> | null>(null);
   const [m4, setM4] = useState<M4Metrics | null>(null);
   const [shown, setShown] = useState(PAGE);
@@ -34,8 +46,13 @@ export default function Priorities({ index, params }: { index: Index; params: Re
     return priorityRows(all, w);
   }, [cells, city, w]);
 
-  const set = (patch: Record<string, string>) =>
-    navigate({ page: "priorities", params: { w: String(w), city, ...patch } }, true);
+  const set = (patch: { w?: number; city?: string }) => {
+    const next = { w: patch.w ?? w, city: patch.city ?? city };
+    setW(next.w);
+    setCity(next.city);
+    setShown(PAGE);
+    navigate({ page: "priorities", params: { w: String(next.w), city: next.city } }, true, { scroll: false });
+  };
 
   const download = () => {
     const blob = new Blob([toCsv(rows, w, t("banner.prototype"))], { type: "text/csv;charset=utf-8" });
@@ -53,11 +70,8 @@ export default function Priorities({ index, params }: { index: Index; params: Re
     : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-6">
-      <header>
-        <h1 className="text-3xl font-bold">{t("prio.title")}</h1>
-        <p className="mt-2 text-ink/90">{t("prio.intro")}</p>
-      </header>
+    <section id="priorities" aria-labelledby="priorities-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-5 border-t border-line px-6 py-12">
+      <SectionHeader id="priorities-title" kicker={t("sec.priorities")} title={t("prio.title")} intro={t("prio.intro")} />
 
       {pr && worst && (
         <div className="space-y-2 rounded-lg border border-warn/60 bg-panel p-4 text-sm">
@@ -100,7 +114,7 @@ export default function Priorities({ index, params }: { index: Index; params: Re
                 type="button"
                 role="radio"
                 aria-checked={w === x}
-                onClick={() => set({ w: String(x) })}
+                onClick={() => set({ w: x })}
                 className={`num rounded border px-2.5 py-1 ${w === x ? "border-accent bg-accent text-bg" : "border-line hover:bg-panel-2"}`}
               >
                 {fmt(x, 1, lang)}
@@ -165,6 +179,6 @@ export default function Priorities({ index, params }: { index: Index; params: Re
           )}
         </>
       )}
-    </div>
+    </section>
   );
 }

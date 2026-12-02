@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const axePath = process.argv[2];
   const base = process.argv[3] || 'http://localhost:4173/';
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const pages = ['#/', '#/explorer?city=pereira&cell=8966e65ad27ffff', '#/priorities', '#/validation', '#/v1', '#/methods'];
+  const pages = ['#/', '#/explorer?city=pereira&cell=8966e65ad27ffff', '#/priorities', '#/validation', '#/methods'];
   let total = 0;
   for (const lang of ['en-US', 'es-CO']) for (const h of pages) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: lang });

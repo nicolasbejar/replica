@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SectionHeader } from "../components/SectionHeader";
 import { DotIntervalRows, ReliabilityChart } from "../components/Charts";
 import type { Index, M4Metrics, MetricCI, MulticityMetrics } from "../lib/data";
 import { fetchJson } from "../lib/data";
@@ -16,7 +17,7 @@ const RANKINGS = ["model_expected_count", "model_count_x_(1+sdi)", "baseline_exp
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h3 className="text-lg font-semibold">{title}</h3>
       {note && <p className="text-sm text-muted">{note}</p>}
       {children}
     </section>
@@ -40,19 +41,21 @@ export default function Validation({ index }: { index: Index }) {
   const cityName = (id: string) => index.cities.find((c) => c.id === id)?.name ?? id;
   const groupLabel = (grouping: string, g: string) => (grouping === "city" ? cityName(g) : t(`val.tercile.${g}` as Key));
 
-  if (error) return <p role="alert" className="p-6 text-danger">{t("explorer.error")} {error}</p>;
-  if (!m4 || !mc) return <p className="p-6 text-muted">{t("explorer.loading")}</p>;
+  if (error || !m4 || !mc)
+    return (
+      <section id="validation" aria-labelledby="validation-title" className="mx-auto min-h-[60vh] max-w-6xl scroll-mt-20 space-y-6 border-t border-line px-6 py-12">
+        <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
+        {error ? <p role="alert" className="text-danger">{t("explorer.error")} {error}</p> : <p className="text-muted">{t("explorer.loading")}</p>}
+      </section>
+    );
 
   const conf = mc.labels.y_confirmed;
   const lf = mc.labels.y_any.label_filtering;
   const share = fmtPct(m4.prioritization.share_of_cells, lang);
 
   return (
-    <article className="mx-auto max-w-6xl space-y-10 p-6">
-      <header>
-        <h1 className="text-3xl font-bold">{t("val.title")}</h1>
-        <p className="mt-2 text-ink/90">{t("val.intro")}</p>
-      </header>
+    <section id="validation" aria-labelledby="validation-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 border-t border-line px-6 py-12">
+      <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
 
       <Section title={t("val.card")}>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink/90">
@@ -207,6 +210,6 @@ export default function Validation({ index }: { index: Index }) {
       <Section title={t("val.ms")}>
         <p className="text-sm text-ink/90">{t("val.msText")}</p>
       </Section>
-    </article>
+    </section>
   );
 }

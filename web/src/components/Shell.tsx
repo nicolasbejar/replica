@@ -1,25 +1,64 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import type { Index } from "../lib/data";
 import { useI18n } from "../lib/i18n";
-import type { Page } from "../lib/router";
+import { HOME_SECTIONS, isHomeSection, sectionId, type Page, type Section } from "../lib/router";
 
 export const REPO_URL = "https://github.com/nicolasbejar/replica";
 
+/**
+ * Highlights the home section currently on screen. An IntersectionObserver reports which
+ * sections cross a thin band near the top of the viewport; the last one to enter wins.
+ */
+function useActiveSection(enabled: boolean, fallback: Section): Section {
+  const [active, setActive] = useState<Section>(fallback);
+  useEffect(() => {
+    if (!enabled) return;
+    const els = HOME_SECTIONS.map((s) => document.getElementById(sectionId(s))).filter((e): e is HTMLElement => !!e);
+    if (!els.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const s = HOME_SECTIONS.find((x) => sectionId(x) === e.target.id);
+          if (s) setActive(s);
+        }
+      },
+      { rootMargin: "-20% 0px -75% 0px" },
+    );
+    els.forEach((e) => obs.observe(e));
+    return () => obs.disconnect();
+  }, [enabled]);
+  return active;
+}
+
 export function Shell({ page, index, children }: { page: Page; index: Index | null; children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
-  const links: { page: Page; href: string; label: string }[] = [
+  const onHome = isHomeSection(page);
+  const active = useActiveSection(onHome && !!index, onHome ? page : "landing");
+  const sections: { page: Section; href: string; label: string }[] = [
     { page: "landing", href: "#/", label: t("nav.home") },
-    { page: "explorer", href: "#/explorer", label: t("nav.explorer") },
     { page: "priorities", href: "#/priorities", label: t("nav.priorities") },
     { page: "validation", href: "#/validation", label: t("nav.validation") },
-    { page: "v1", href: "#/v1", label: t("nav.v1") },
     { page: "methods", href: "#/methods", label: t("nav.methods") },
   ];
   const fullHeight = page === "explorer";
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [page]);
-  const linkClass = (p: Page) =>
-    `rounded px-2 py-1 hover:bg-panel-2 ${page === p ? "bg-panel-2 text-accent" : "text-ink"}`;
+
+  // Clicking the link of the hash we are already on fires no hashchange, so scroll by hand.
+  const onSectionClick = (e: MouseEvent<HTMLAnchorElement>, s: Section) => {
+    setMenuOpen(false);
+    const href = e.currentTarget.getAttribute("href") ?? "";
+    const here = window.location.hash || "#/";
+    if (onHome && here.split("?")[0] === href) {
+      e.preventDefault();
+      document.getElementById(sectionId(s))?.scrollIntoView({ block: "start" });
+    }
+  };
+  const isCurrent = (s: Section) => onHome && active === s;
+  const linkClass = (s: Section) =>
+    `rounded px-2.5 py-1.5 hover:bg-panel-2 ${isCurrent(s) ? "text-accent" : "text-ink/90"}`;
+
   const langButton = (
     <button
       type="button"
@@ -30,74 +69,103 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
       {lang === "en" ? "ES" : "EN"}
     </button>
   );
+  const mapButton = (
+    <a
+      href="#/explorer"
+      aria-current={page === "explorer" ? "page" : undefined}
+      className={`rounded px-3 py-1.5 text-sm font-semibold ${
+        page === "explorer" ? "border border-accent text-accent" : "bg-accent text-bg hover:brightness-110"
+      }`}
+    >
+      {t("nav.explorer")}
+    </a>
+  );
+
   return (
     <div className={`flex flex-col ${fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh"}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-2 focus:text-bg">
         {t("nav.skip")}
       </a>
-      <section aria-label={t("banner.prototype")} className="bg-warn px-4 py-1.5 text-center text-sm font-semibold text-bg">
-        ⚠ {t("banner.prototype")} <span className="hidden font-normal sm:inline">{t("banner.detail")}</span>
-      </section>
-      <header className="flex items-center gap-3 border-b border-line bg-panel px-4 py-2">
-        <a href="#/" className="flex items-baseline gap-2">
-          <span className="text-lg font-bold tracking-tight text-accent">{t("app.name")}</span>
-          <span className="hidden text-xs text-muted md:inline">{t("app.tagline")}</span>
-        </a>
-        {/* Desktop: inline links. Mobile: a disclosure menu; the language toggle stays visible. */}
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 whitespace-nowrap text-sm lg:flex">
-          {links.map((l) => (
-            <a key={l.page} href={l.href} aria-current={page === l.page ? "page" : undefined} className={linkClass(l.page)}>
-              {l.label}
-            </a>
-          ))}
-          <span className="ml-2">{langButton}</span>
-        </nav>
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
-          {langButton}
-          <button
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="rounded border border-line px-2.5 py-1 text-sm hover:bg-panel-2"
-          >
-            {t("nav.menu")} {menuOpen ? "▴" : "▾"}
-          </button>
-        </div>
-      </header>
-      {menuOpen && (
-        <nav id="mobile-nav" aria-label="Main" className="border-b border-line bg-panel px-2 py-2 lg:hidden">
-          <ul className="flex flex-col text-sm">
-            {links.map((l) => (
-              <li key={l.page}>
-                <a href={l.href} aria-current={page === l.page ? "page" : undefined} className={`block ${linkClass(l.page)} py-2`}>
-                  {l.label}
-                </a>
-              </li>
+      <div className={fullHeight ? "" : "sticky top-0 z-30"}>
+        <section aria-label={t("banner.prototype")} className="bg-warn px-4 py-1 text-center text-xs font-semibold text-bg sm:text-sm">
+          ⚠ {t("banner.prototype")} <span className="hidden font-normal md:inline">{t("banner.detail")}</span>
+        </section>
+        <header className="flex items-center gap-3 border-b border-line bg-panel/95 px-4 py-2 backdrop-blur">
+          <a href="#/" onClick={(e) => onSectionClick(e, "landing")} className="flex items-baseline gap-2">
+            <span className="text-lg font-bold tracking-tight text-accent">{t("app.name")}</span>
+            <span className="hidden text-xs text-muted xl:inline">{t("app.tagline")}</span>
+          </a>
+          {/* Desktop: inline links. Mobile: a disclosure menu; the map and language stay visible. */}
+          <nav aria-label={t("nav.main")} className="ml-auto hidden items-center gap-1 whitespace-nowrap text-sm lg:flex">
+            {sections.map((l) => (
+              <a
+                key={l.page}
+                href={l.href}
+                onClick={(e) => onSectionClick(e, l.page)}
+                aria-current={isCurrent(l.page) ? "location" : undefined}
+                className={linkClass(l.page)}
+              >
+                {l.label}
+              </a>
             ))}
-          </ul>
-        </nav>
-      )}
+            <span className="ml-2">{mapButton}</span>
+            <span className="ml-1">{langButton}</span>
+          </nav>
+          <div className="ml-auto flex items-center gap-2 lg:hidden">
+            {mapButton}
+            {langButton}
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="rounded border border-line px-2.5 py-1 text-sm hover:bg-panel-2"
+            >
+              {t("nav.menu")} {menuOpen ? "▴" : "▾"}
+            </button>
+          </div>
+        </header>
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label={t("nav.main")} className="border-b border-line bg-panel px-2 py-2 lg:hidden">
+            <ul className="flex flex-col text-sm">
+              {sections.map((l) => (
+                <li key={l.page}>
+                  <a
+                    href={l.href}
+                    onClick={(e) => onSectionClick(e, l.page)}
+                    aria-current={isCurrent(l.page) ? "location" : undefined}
+                    className={`block ${linkClass(l.page)} py-2`}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
       <main id="main" className={fullHeight ? "flex min-h-0 flex-1 flex-col" : "flex-1"}>
         {children}
       </main>
       {!fullHeight && (
-        <footer className="border-t border-line bg-panel px-4 py-4 text-xs text-muted">
-          <p>{t("footer.attribution")}</p>
-          <p className="mt-1">
-            <a className="underline hover:text-ink" href={REPO_URL}>
-              {t("footer.code")}
-            </a>
-            {index && (
-              <span className="num">
-                {" · "}
-                {t("methods.generated", {
-                  date: index.meta.generated_utc.slice(0, 10),
-                  commit: index.meta.pipeline_commit,
-                })}
-              </span>
-            )}
-          </p>
+        <footer className="border-t border-line bg-panel px-4 py-6 text-xs text-muted">
+          <div className="mx-auto max-w-6xl space-y-1">
+            <p>{t("footer.attribution")}</p>
+            <p>
+              <a className="underline hover:text-ink" href={REPO_URL}>
+                {t("footer.code")}
+              </a>
+              {index && (
+                <span className="num">
+                  {" · "}
+                  {t("methods.generated", {
+                    date: index.meta.generated_utc.slice(0, 10),
+                    commit: index.meta.pipeline_commit,
+                  })}
+                </span>
+              )}
+            </p>
+          </div>
         </footer>
       )}
     </div>
