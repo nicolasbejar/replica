@@ -250,18 +250,6 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
       <h1 className="sr-only">{t("explorer.title")}</h1>
 
       <div className="space-y-4 px-5 pb-10 md:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label={t("kpi.title", { city: city.name })}>
-          <Kpi icon="building" label={t("kpi.graded")} value={fmtInt(city.n_graded_buildings, lang)} sub={t("kpi.gradedSub")}
-            trend={{ text: t("map.destroyed", { n: fmtInt(city.n_destroyed, lang) }), good: null }} />
-          <Kpi delay={60} icon="grid" label={t("kpi.cells")} value={`${fmtInt(city.n_labelled, lang)} / ${fmtInt(city.n_cells, lang)}`} sub={t("kpi.cellsSub")}
-            trend={{ text: t("map.analysed", { n: fmtInt(city.n_buildings_analysed, lang) }), good: null }} />
-          <Kpi delay={120} icon="target" label={t("kpi.auc")} value={fmt(auc.value, 2, lang)} sub={fmtInterval(auc, 2, lang).replace(/^[^[]*/, "")}
-            trend={{ text: auc.ci95[0] > 0.5 ? t("map.aucGood") : t("map.aucChance"), good: auc.ci95[0] > 0.5 }} />
-          <Kpi delay={180} icon="cube" label={t("kpi.b3d")} value={fmtInt(city.n_buildings3d, lang)}
-            sub={t("map.heightKnown", { pct: fmtPct(city.n_buildings3d_height_known / Math.max(1, city.n_buildings3d), lang) })}
-            trend={{ text: t("kpi.sdi") + " " + fmt(city.sdi_median, 2, lang), good: null }} />
-        </div>
-
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="min-w-0 space-y-4">
             <section className="card reveal overflow-hidden" aria-label={t("map.title")}>
@@ -335,6 +323,18 @@ export default function Explorer({ index, params }: { index: Index; params: Reco
                 <span className="ml-1">{t("explorer.keyboardHint")}</span>
               </footer>
             </section>
+
+            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4" role="group" aria-label={t("kpi.title", { city: city.name })}>
+              <Kpi icon="building" label={t("kpi.graded")} value={fmtInt(city.n_graded_buildings, lang)} sub={t("kpi.gradedSub")}
+                trend={{ text: t("map.destroyed", { n: fmtInt(city.n_destroyed, lang) }), good: null }} />
+              <Kpi delay={60} icon="grid" label={t("kpi.cells")} value={`${fmtInt(city.n_labelled, lang)} / ${fmtInt(city.n_cells, lang)}`} sub={t("kpi.cellsSub")}
+                trend={{ text: t("map.analysed", { n: fmtInt(city.n_buildings_analysed, lang) }), good: null }} />
+              <Kpi delay={120} icon="target" label={t("kpi.auc")} value={fmt(auc.value, 2, lang)} sub={fmtInterval(auc, 2, lang).replace(/^[^[]*/, "")}
+                trend={{ text: auc.ci95[0] > 0.5 ? t("map.aucGood") : t("map.aucChance"), good: auc.ci95[0] > 0.5 }} />
+              <Kpi delay={180} icon="cube" label={t("kpi.b3d")} value={fmtInt(city.n_buildings3d, lang)}
+                sub={t("map.heightKnown", { pct: fmtPct(city.n_buildings3d_height_known / Math.max(1, city.n_buildings3d), lang) })}
+                trend={{ text: t("kpi.sdi") + " " + fmt(city.sdi_median, 2, lang), good: null }} />
+            </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
               <Card title={t("map.hist")}>

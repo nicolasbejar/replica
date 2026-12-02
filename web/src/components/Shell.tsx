@@ -56,7 +56,142 @@ interface NavItem {
   external?: boolean;
 }
 
-export function Shell({ page, index, children }: { page: Page; index: Index | null; children: ReactNode }) {
+/** The Damage Map gets the dashboard frame with the sidebar; every other page the top-bar site. */
+export function Shell(props: { page: Page; index: Index | null; children: ReactNode }) {
+  return props.page === "explorer" ? <DashShell {...props} /> : <SiteShell {...props} />;
+}
+
+function Footer({ index, className }: { index: Index | null; className: string }) {
+  const { t } = useI18n();
+  return (
+    <footer className={className}>
+      <p>{t("footer.attribution")}</p>
+      <p className="mt-1">
+        <a className="underline hover:text-ink" href={REPO_URL}>
+          {t("footer.code")}
+        </a>
+        {index && (
+          <span className="num">
+            {" · "}
+            {t("methods.generated", { date: index.meta.generated_utc.slice(0, 10), commit: index.meta.pipeline_commit })}
+          </span>
+        )}
+      </p>
+    </footer>
+  );
+}
+
+/** Home: one scrolling page under a sticky top bar, as before the dashboard redesign. */
+function SiteShell({ page, index, children }: { page: Page; index: Index | null; children: ReactNode }) {
+  const { t, lang, setLang } = useI18n();
+  const onHome = isHomeSection(page);
+  const active = useActiveSection(onHome && !!index, onHome ? page : "landing");
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [page]);
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef);
+  const sections: { page: Section; href: string; label: string }[] = [
+    { page: "landing", href: "#/", label: t("nav.home") },
+    { page: "priorities", href: "#/priorities", label: t("nav.priorities") },
+    { page: "validation", href: "#/validation", label: t("nav.validation") },
+    { page: "methods", href: "#/methods", label: t("nav.methods") },
+  ];
+  // Clicking the link of the hash we are already on fires no hashchange, so scroll by hand.
+  const onSectionClick = (e: MouseEvent<HTMLAnchorElement>, s: Section) => {
+    setMenuOpen(false);
+    const href = e.currentTarget.getAttribute("href") ?? "";
+    const here = window.location.hash || "#/";
+    if (onHome && here.split("?")[0] === href) {
+      e.preventDefault();
+      document.getElementById(sectionId(s))?.scrollIntoView({ block: "start" });
+    }
+  };
+  const isCurrent = (s: Section) => onHome && active === s;
+  const linkClass = (s: Section) =>
+    `rounded-lg px-3 py-1.5 text-[13px] transition-colors hover:bg-panel-2 hover:text-ink ${isCurrent(s) ? "bg-panel-2 font-medium text-ink" : "text-muted"}`;
+  const langButton = (
+    <button
+      type="button"
+      onClick={() => setLang(lang === "en" ? "es" : "en")}
+      aria-label={`${lang === "en" ? "ES" : "EN"}: ${t("nav.languageLabel")}`}
+      className="btn-light flex h-8 items-center gap-1.5 px-2.5 text-[12px]"
+    >
+      <Icon name="globe" className="h-4 w-4" />
+      {lang === "en" ? "ES" : "EN"}
+    </button>
+  );
+  const mapButton = (
+    <a href="#/explorer" className="btn-dark flex h-8 items-center gap-1.5 whitespace-nowrap px-3 text-[13px]">
+      <Icon name="map" className="h-4 w-4" />
+      {t("nav.explorer")}
+    </a>
+  );
+  return (
+    <div className="flex min-h-dvh flex-col bg-bg">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded focus:bg-ink focus:p-2 focus:text-white">
+        {t("nav.skip")}
+      </a>
+      <div className="sticky top-0 z-30">
+        <section aria-label={t("banner.prototype")} className="bg-warn-soft px-4 py-1 text-center text-[12px] font-medium text-warn">
+          {t("banner.prototype")} <span className="hidden font-normal md:inline">{t("banner.detail")}</span>
+        </section>
+        <header className="border-b border-line bg-panel/85 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-2.5">
+            <a href="#/" onClick={(e) => onSectionClick(e, "landing")} className="flex items-center gap-2.5">
+              <Logo />
+              <span className="text-[15px] font-semibold tracking-tight">{t("app.name")}</span>
+              <span className="hidden text-[12px] text-muted xl:inline">{t("app.tagline")}</span>
+            </a>
+            <nav aria-label={t("nav.main")} className="ml-auto hidden items-center gap-1 whitespace-nowrap lg:flex">
+              {sections.map((l) => (
+                <a key={l.page} href={l.href} onClick={(e) => onSectionClick(e, l.page)} aria-current={isCurrent(l.page) ? "location" : undefined} className={linkClass(l.page)}>
+                  {l.label}
+                </a>
+              ))}
+              <span className="ml-2">{mapButton}</span>
+              <span className="ml-1">{langButton}</span>
+            </nav>
+            <div className="ml-auto flex items-center gap-2 lg:hidden">
+              {mapButton}
+              {langButton}
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="btn-light flex h-8 items-center gap-1.5 px-2.5 text-[13px]"
+              >
+                <Icon name={menuOpen ? "close" : "menu"} />
+                <span className="sr-only sm:not-sr-only">{t("nav.menu")}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label={t("nav.main")} className="border-b border-line bg-panel px-4 py-2 lg:hidden">
+            <ul className="flex flex-col">
+              {sections.map((l) => (
+                <li key={l.page}>
+                  <a href={l.href} onClick={(e) => onSectionClick(e, l.page)} aria-current={isCurrent(l.page) ? "location" : undefined} className={`block py-2 ${linkClass(l.page)}`}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+      <main id="main" ref={mainRef} className="flex-1">
+        {children}
+      </main>
+      <div className="border-t border-line bg-panel">
+        <Footer index={index} className="mx-auto max-w-6xl px-6 py-6 text-[11.5px] text-muted" />
+      </div>
+    </div>
+  );
+}
+
+function DashShell({ page, index, children }: { page: Page; index: Index | null; children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const onHome = isHomeSection(page);
   const active = useActiveSection(onHome && !!index, onHome ? page : "landing");
@@ -207,20 +342,7 @@ export function Shell({ page, index, children }: { page: Page; index: Index | nu
 
         <div className="min-w-0 flex-1 bg-bg md:my-2 md:mr-2 md:rounded-[18px]">
           <main id="main" ref={mainRef}>{children}</main>
-          <footer className="px-5 pb-6 pt-2 text-[11.5px] text-muted md:px-8">
-            <p>{t("footer.attribution")}</p>
-            <p className="mt-1">
-              <a className="underline hover:text-ink" href={REPO_URL}>
-                {t("footer.code")}
-              </a>
-              {index && (
-                <span className="num">
-                  {" · "}
-                  {t("methods.generated", { date: index.meta.generated_utc.slice(0, 10), commit: index.meta.pipeline_commit })}
-                </span>
-              )}
-            </p>
-          </footer>
+          <Footer index={index} className="px-5 pb-6 pt-2 text-[11.5px] text-muted md:px-8" />
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ export default function Methods({ index }: { index: Index }) {
     [t("methods.validation"), t("methods.validationText")],
   ];
   return (
-    <section id="methods" aria-labelledby="methods-title" className="scroll-mt-4 space-y-8 border-t border-line px-5 py-10 md:px-8">
+    <section id="methods" aria-labelledby="methods-title" className="mx-auto max-w-6xl scroll-mt-28 space-y-8 px-6 py-16">
       <SectionHeader id="methods-title" kicker={t("sec.methods")} title={t("methods.title")} intro={t("methods.intro")} />
 
       <section aria-labelledby="sources" className="reveal">

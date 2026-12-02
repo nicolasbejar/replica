@@ -70,7 +70,7 @@ export default function Priorities({ index, params }: { index: Index; params: Re
     : null;
 
   return (
-    <section id="priorities" aria-labelledby="priorities-title" className="scroll-mt-4 space-y-6 border-t border-line px-5 py-10 md:px-8">
+    <section id="priorities" aria-labelledby="priorities-title" className="mx-auto max-w-6xl scroll-mt-28 space-y-6 px-6 py-16">
       <SectionHeader id="priorities-title" kicker={t("sec.priorities")} title={t("prio.title")} intro={t("prio.intro")} />
 
       {pr && worst && (

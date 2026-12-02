@@ -273,7 +273,7 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 |---|---|
 | ![Buenaventura coloured by 90% conformal set, with a cell's top SHAP drivers](docs/img/uncertainty.jpg) | ![Validation page with reliability diagram and fairness audit](docs/img/validation.jpg) |
 
-| Overview: 3D replay and dashboard | Damage map in 3D |
+| Home: title and 3D replay | Damage map in 3D |
 |---|---|
 | ![Overview: an illustrative 3D replay of the shaking reaching Pereira, built from real Overture footprints and Copernicus grading, above the key numbers](docs/img/landing.jpg) | ![Damage map in 3D: Overture footprints coloured by their cell's damage score, a callout on the top-ranked cell, key numbers and cell details](docs/img/explorer3d.jpg) |
 
@@ -281,24 +281,23 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 |---|---|---|
 | ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) | ![Priorities section](docs/img/priorities.jpg) | ![Damage map on a phone, in Spanish, in 3D](docs/img/mobile.jpg) |
 
-The site is laid out as an analytics dashboard: a dark sidebar (event, sections, a CSV shortcut,
-the prototype notice), and a light panel whose pages start with a breadcrumb, title, search (`⌘K`),
-language switch and one black primary action. Two views:
+The site has two layouts that share one style (Geist, blues with a peach accent, white cards,
+black primary buttons):
 
-- **Overview** (one scrolling page; `#/priorities`, `#/validation` and `#/methods` jump to its
-  sections, and the sidebar follows the scroll). It opens with an **illustrative 3D replay**:
-  Pereira's real Overture footprints in 3D, a red front sweeping in from the direction of the USGS
-  epicentre, and buildings lighting up orange where Copernicus EMS graded damage in their cell.
-  Timing is not to scale, and the card says so; it has a pause button and stops under
-  `prefers-reduced-motion`. Below it: key-number cards, graded buildings by city (dot-matrix
-  bars), damage grades (donut), the top cells by expected damage (bubbles, which open the map),
-  a guide with pre-written answers (not a chatbot), the findings, then priorities, validation and
-  methods.
-- **Damage map**: city tabs and a 2D/3D switch, the city's key numbers, a map card with layer tabs
+- **Home** (one scrolling page under a sticky top bar; `#/priorities`, `#/validation` and
+  `#/methods` jump to its sections, and the bar follows the scroll). It opens with the title and an
+  **illustrative 3D replay**: Pereira's real Overture footprints in 3D, a red front sweeping in
+  from the direction of the USGS epicentre, and buildings lighting up orange where Copernicus EMS
+  graded damage in their cell. Timing is not to scale, and the card says so; it has a pause button
+  and stops under `prefers-reduced-motion`. Below it: key numbers, how to use the site, the
+  findings with out-of-city AUC per city, a map of where it happened, then priorities, validation
+  and methods.
+- **Damage map** (an analytics dashboard with a dark sidebar, breadcrumb, search `⌘K` and one
+  black primary action): city tabs and a 2D/3D switch, then the map card first with layer tabs
   (score, probability, expected count, 90% sets, shaking, deprivation, radar) and a layers panel
   (Copernicus points, Microsoft predictions, analysed area, MMI contours, Sentinel-2 before/after
-  and swipe, Sentinel-1 change), a callout pinned to the selected cell, a score histogram, the
-  city's damage grades and its top cells. 3D extrudes ~87,000 Overture footprints coloured like
+  and swipe, Sentinel-1 change), a callout pinned to the selected cell, the city's key numbers, a
+  score histogram, the city's damage grades and its top cells. 3D extrudes ~87,000 Overture footprints coloured like
   the cell they sit in. `N` / `P` step through cells by score.
 
 Every number and layer comes from `web/public/data`, written by the pipeline. The browser only
@@ -323,7 +322,7 @@ segments grow, lines draw); numbers are never counted up, they appear already co
   streaming tiles from a live service: reproducible, and no runtime dependency on a tile API.
 - **Hash routing** (`#/explorer?city=…`), because GitHub Pages cannot route arbitrary paths to a
   single-page app; every explorer state is a shareable URL.
-- **Style:** light blue page, near-black frame and sidebar, off-white panel with white cards,
+- **Style:** off-white page with white cards (the damage map adds a near-black frame and sidebar),
   blue scales with a peach accent, black primary buttons, segmented tabs, black tooltips. The dark
   surfaces reuse the same CSS variables under one class; text meets WCAG AA on both. The font
   (Geist) is bundled, so there are no third-party font requests.
