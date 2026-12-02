@@ -17,8 +17,13 @@ export interface CityMeta {
   n_cells: number;
   n_labelled: number;
   n_graded_buildings: number;
+  n_destroyed: number;
+  n_damaged: number;
+  n_possibly_damaged: number;
   n_buildings_analysed: number;
   sdi_median: number;
+  n_buildings3d: number;
+  n_buildings3d_height_known: number;
   loco_auc_confirmed: Interval;
   layers: string[];
 }

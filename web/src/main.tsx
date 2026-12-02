@@ -2,9 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 // Fonts are bundled with the site (no third-party font requests).
-import "@fontsource-variable/inter/index.css";
-import "@fontsource/jetbrains-mono/latin-400.css";
-import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource-variable/geist/index.css";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(

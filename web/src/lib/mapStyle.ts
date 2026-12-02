@@ -7,7 +7,7 @@ export const LIGHT_BASEMAP_URL = "https://tiles.openfreemap.org/styles/positron"
 export const FALLBACK_STYLE = {
   version: 8 as const,
   sources: {},
-  layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#0b1020" } }],
+  layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#eef1f4" } }],
 };
 
 export async function loadBasemapStyle(url: string = BASEMAP_URL): Promise<string | typeof FALLBACK_STYLE> {

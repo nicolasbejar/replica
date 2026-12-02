@@ -4,7 +4,7 @@ import type { MetricCI, ReliabilityPoint } from "../lib/data";
 import { fmt } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 
-export const SERIES = { a: "#6544e0", b: "#d55e00" } as const; // purple vs orange: distinct under CVD, AA on white
+export const SERIES = { a: "#1b5fa6", b: "#c2600e" } as const; // blue vs orange: distinct under CVD, AA on white
 
 export interface DotRow {
   label: string;

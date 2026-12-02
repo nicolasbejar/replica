@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Index } from "../lib/data";
 import { consumeSkipScroll, sectionId, type Section } from "../lib/router";
-import { useReveal } from "../lib/useReveal";
 import Landing from "./Landing";
 import Methods from "./Methods";
 import Priorities from "./Priorities";
@@ -15,7 +14,6 @@ import Validation from "./Validation";
 export default function Home({ index, page, params }: { index: Index; page: Section; params: Record<string, string> }) {
   const root = useRef<HTMLDivElement>(null);
   const paramsKey = JSON.stringify(params);
-  useReveal(root);
   useEffect(() => {
     if (consumeSkipScroll()) return;
     const jump = () => {

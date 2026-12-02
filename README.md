@@ -273,44 +273,46 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 |---|---|
 | ![Buenaventura coloured by 90% conformal set, with a cell's top SHAP drivers](docs/img/uncertainty.jpg) | ![Validation page with reliability diagram and fairness audit](docs/img/validation.jpg) |
 
-| Damage map in 3D: Overture buildings coloured by their cell's score | Damage map in 2D: score, labels and cell details |
+| Overview: 3D replay and dashboard | Damage map in 3D |
 |---|---|
-| ![Pereira in 3D: extruded Overture building footprints tinted by the out-of-city damage score, a callout over the top-ranked cell, and the city's key numbers along the bottom](docs/img/explorer3d.jpg) | ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) |
+| ![Overview: an illustrative 3D replay of the shaking reaching Pereira, built from real Overture footprints and Copernicus grading, above the key numbers](docs/img/landing.jpg) | ![Damage map in 3D: Overture footprints coloured by their cell's damage score, a callout on the top-ranked cell, key numbers and cell details](docs/img/explorer3d.jpg) |
 
-| Home page | Priorities (CSV export, adjustable weight) | Mobile, Spanish, 3D |
+| Damage map in 2D | Priorities (CSV export, adjustable weight) | Mobile, Spanish, 3D |
 |---|---|---|
-| ![Home page: a hexagon animation of real H3 cells lighting up from the highest-scoring cell](docs/img/landing.jpg) | ![Priorities section](docs/img/priorities.jpg) | ![Damage map on a phone, in Spanish, in 3D](docs/img/mobile.jpg) |
+| ![Pereira, cells coloured by the out-of-city damage score, with Copernicus graded buildings](docs/img/explorer.jpg) | ![Priorities section](docs/img/priorities.jpg) | ![Damage map on a phone, in Spanish, in 3D](docs/img/mobile.jpg) |
 
-Two views. The **home page** is one scrolling page with four sections, each linkable (`#/priorities`,
-`#/validation`, `#/methods`) and highlighted in the header as you scroll: an overview (event,
-key numbers, how to use the site, findings), priorities (ranked cells with 90% intervals, CSV
-export), validation and model card, and methods & data. The **damage map** (explorer) is a
-separate full-screen view styled as a dark operations dashboard. Every
-number and layer comes from `web/public/data`, written by the pipeline; the browser computes
-nothing beyond ranks and sort order for display. A contract test suite reads those real files in CI, so a
-pipeline change that breaks the UI fails the build.
+The site is laid out as an analytics dashboard: a dark sidebar (event, sections, a CSV shortcut,
+the prototype notice), and a light panel whose pages start with a breadcrumb, title, search (`⌘K`),
+language switch and one black primary action. Two views:
 
-The home page opens with a hexagon animation built from a city's real H3 cells: they appear as a
-ripple outwards from the highest-scoring cell, coloured by the same score as the map, and cycle
-through the five cities. Sections and charts animate into place as you scroll (dots slide from the
-chance line to their value, lines draw themselves). Numbers are never counted up: they appear
-already correct. Everything respects `prefers-reduced-motion`.
+- **Overview** (one scrolling page; `#/priorities`, `#/validation` and `#/methods` jump to its
+  sections, and the sidebar follows the scroll). It opens with an **illustrative 3D replay**:
+  Pereira's real Overture footprints in 3D, a red front sweeping in from the direction of the USGS
+  epicentre, and buildings lighting up orange where Copernicus EMS graded damage in their cell.
+  Timing is not to scale, and the card says so; it has a pause button and stops under
+  `prefers-reduced-motion`. Below it: key-number cards, graded buildings by city (dot-matrix
+  bars), damage grades (donut), the top cells by expected damage (bubbles, which open the map),
+  a guide with pre-written answers (not a chatbot), the findings, then priorities, validation and
+  methods.
+- **Damage map**: city tabs and a 2D/3D switch, the city's key numbers, a map card with layer tabs
+  (score, probability, expected count, 90% sets, shaking, deprivation, radar) and a layers panel
+  (Copernicus points, Microsoft predictions, analysed area, MMI contours, Sentinel-2 before/after
+  and swipe, Sentinel-1 change), a callout pinned to the selected cell, a score histogram, the
+  city's damage grades and its top cells. 3D extrudes ~87,000 Overture footprints coloured like
+  the cell they sit in. `N` / `P` step through cells by score.
 
-Damage map features: a **2D / 3D** switch (3D tilts the camera and extrudes ~87,000 Overture building
-footprints, each coloured like the cell it sits in, with a light column over the selected cell);
-floating panels for layers and cell details; a callout pinned to the selected cell; a strip of the
-city's key numbers with a jump to its top-scored cell; cells coloured by out-of-city damage score, shaking (MMI), service
-deprivation or radar change; overlays for Copernicus graded buildings, Microsoft AI for Good
-predictions, the analysed area and MMI contours; Sentinel-2 before/after (and a swipe) and the
-Sentinel-1 change image; a cell panel with every value and the sources behind it; `N` / `P` to
-step through cells by score; English/Spanish; layout for phones.
+Every number and layer comes from `web/public/data`, written by the pipeline. The browser only
+ranks, sorts, bins pipeline values for display (the histogram) and adds up pipeline counts. A
+contract test suite reads those real files in CI, so a pipeline change that breaks the UI fails
+the build. Cards and charts animate into place (dots slide from the chance line, bars and donut
+segments grow, lines draw); numbers are never counted up, they appear already correct.
 
 **Frontend decisions, briefly**
 
 - **Vite + React + TypeScript.** Vite bundles to plain static files that GitHub Pages can host;
   no server and no API keys.
-- **MapLibre GL** (open source, WebGL) with the keyless **OpenFreeMap** basemaps (dark for the
-  map, light for the home page). If a basemap is unreachable the map falls back to a plain
+- **MapLibre GL** (open source, WebGL) with the keyless **OpenFreeMap** basemaps (light for the
+  damage map, dark for the replay). If a basemap is unreachable the map falls back to a plain
   background and data layers still work. 3D uses MapLibre's own `fill-extrusion` layer.
 - **3D buildings without tiles.** The pipeline writes each city's footprints in a compact form
   (integer coordinate deltas at ~0.1 m, plus cell index and height in decimetres): 4 MB in total,
@@ -321,12 +323,14 @@ step through cells by score; English/Spanish; layout for phones.
   streaming tiles from a live service: reproducible, and no runtime dependency on a tile API.
 - **Hash routing** (`#/explorer?city=…`), because GitHub Pages cannot route arbitrary paths to a
   single-page app; every explorer state is a shareable URL.
-- **Theme:** light lavender for reading, dark "control room" for the map. Both are the same
-  CSS variables, switched by one class, and text meets WCAG AA in both. Fonts (Inter, JetBrains
-  Mono) are bundled, so there are no third-party font requests.
-- **Colour:** plasma for model outputs (score, probability, expected count) and viridis for
-  inputs (shaking, deprivation, radar change). Both are perceptually uniform and colour-blind
-  safe, and a test checks that each gets brighter monotonically. Domains are fixed so colours
+- **Style:** light blue page, near-black frame and sidebar, off-white panel with white cards,
+  blue scales with a peach accent, black primary buttons, segmented tabs, black tooltips. The dark
+  surfaces reuse the same CSS variables under one class; text meets WCAG AA on both. The font
+  (Geist) is bundled, so there are no third-party font requests.
+- **Colour:** ColorBrewer Blues for model outputs (score, probability, expected count) and
+  cividis for inputs (shaking, deprivation, radar change); Copernicus grades are warm tones on
+  top. All are colour-blind safe, and a test checks each sequential palette is monotonic in
+  lightness. Domains are fixed so colours
   compare across cities; the point colours were
   checked with a colour-vision validator, and grade is also encoded by size.
 - Two MapLibre 6 pitfalls are documented in code: its worker module must be registered with
@@ -458,6 +462,9 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
   Service Deprivation Index from the raw counts. It covers only the Copernicus areas.
 - **Footprints are post-event.** Only Overture releases from October 2026 onward are still hosted;
   a few collapsed buildings may already be missing.
+- **The replay on the overview is an illustration, not a simulation.** The buildings, the
+  direction of the epicentre and the damage grading are real; the wavefront's speed and timing
+  are not modelled.
 - **3D building heights are mostly estimated.** Overture has a measured height for under 1% of
   these buildings and a floor count for about 30%; floors are drawn at 3 m each and the rest as a
   single 3 m storey. The map's legend gives the share for each city. Footprints show what stood

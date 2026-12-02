@@ -1,51 +1,60 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
-/* Design tokens. Tailwind v4 turns each --color-* into utilities such as bg-panel, text-ink.
-   The site is light lavender; the Damage Map switches to a dark "control room" variant by
-   adding .theme-dark, which only redefines the same variables. Text tokens meet WCAG AA on
-   their surfaces in both themes. */
+/* Design tokens, matched to the reference dashboard: a light blue page, a near-black app frame
+   and sidebar, a soft off-white panel with white cards, blue scales with a peach accent, black
+   primary buttons. Tailwind v4 turns each --color-* into utilities (bg-panel, text-ink, ...).
+   `.theme-dark` re-maps the same variables for dark surfaces (sidebar, 3D replay). Text tokens
+   meet WCAG AA on the surfaces they are used on. */
 @theme {
-  --color-bg: #f6f4fd;
+  --color-page: #dbe8f0;
+  --color-frame: #0e0e10;
+  --color-bg: #f6f7f9;
   --color-panel: #ffffff;
-  --color-panel-2: #f0ecfc;
-  --color-line: #e3ddf5;
-  --color-ink: #1b1733;
-  --color-muted: #5c5578;
-  --color-accent: #6544e0;
-  --color-accent-2: #1f7f96;
-  --color-glow: #8b6cf6;
-  --color-warn: #a34a00;
-  --color-warn-soft: #fff1de;
+  --color-panel-2: #f2f3f5;
+  --color-line: #eceef1;
+  --color-ink: #111214;
+  --color-muted: #686d76;
+  --color-accent: #1b5fa6;
+  --color-accent-2: #e8801f;
+  --color-navy: #0a2b66;
+  --color-sky: #8cc3e6;
+  --color-ice: #d6eaf6;
+  --color-peach: #f6c48e;
+  --color-success: #17834f;
+  --color-warn: #a84f06;
+  --color-warn-soft: #fff4e6;
   --color-danger: #c0352a;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-glow: #3a8fd0;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1rem;
 }
 
 .theme-dark {
-  --color-bg: #07060d;
-  --color-panel: #11101c;
-  --color-panel-2: #1b1930;
-  --color-line: #2c2946;
-  --color-ink: #eceaf6;
-  --color-muted: #a39fbd;
-  --color-accent: #a98bff;
-  --color-accent-2: #3fc1d9;
-  --color-glow: #a98bff;
+  --color-bg: #0e0e10;
+  --color-panel: #17171a;
+  --color-panel-2: #1f1f23;
+  --color-line: #27272c;
+  --color-ink: #f3f3f5;
+  --color-muted: #a3a3ad;
+  --color-accent: #7fb9ea;
+  --color-glow: #7fb9ea;
   --color-warn: #ffb35c;
   --color-warn-soft: #2a1c08;
-  --color-danger: #ff6b5a;
+  --color-danger: #ff7a6b;
   color-scheme: dark;
-  background: var(--color-bg);
   color: var(--color-ink);
 }
 
-html,
+html {
+  background: linear-gradient(180deg, #eef4f8 0%, var(--color-page) 55%, #c9dfeb 100%) fixed;
+}
 body {
-  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: "ss01", "tnum" 0;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -55,97 +64,108 @@ body {
   outline-offset: 2px;
 }
 
+/* Numbers: same family, tabular figures so columns line up. */
 .num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
-/* Soft purple and teal glows behind the hero. */
-.grid-bg {
-  background-image:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(139, 108, 246, 0.16), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 20%, rgba(31, 127, 150, 0.08), transparent 60%);
-}
-
-/* Purple-to-teal call to action, as in the reference card. Text stays white on both ends. */
-.btn-gradient {
-  background: linear-gradient(100deg, var(--color-accent), var(--color-accent-2));
-  color: #fff;
-  box-shadow: 0 10px 30px -10px rgba(101, 68, 224, 0.6);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.btn-gradient:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 34px -10px rgba(101, 68, 224, 0.75);
-}
-
-/* Soft card used across the home page. */
+/* Cards: white, hairline border, barely-there shadow (as in the reference). */
 .card {
   background: var(--color-panel);
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(27, 23, 51, 0.04), 0 12px 32px -18px rgba(76, 52, 170, 0.25);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
 }
 
-/* Frosted panels floating over the dark map. */
-.glass {
-  background: color-mix(in srgb, var(--color-panel) 78%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+/* Primary action: black pill-ish button. */
+.btn-dark {
+  background: #111214;
+  color: #fff;
+  border-radius: 0.7rem;
+  font-weight: 500;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.btn-dark:hover {
+  background: #2a2b2f;
+}
+.btn-light {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 0.7rem;
+  font-weight: 500;
+}
+.btn-light:hover {
+  background: var(--color-panel-2);
+}
+
+/* Segmented control (1D / 1W / 1M ...): grey track, white active pill. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 0.6rem;
+  background: var(--color-panel-2);
+}
+.seg > button,
+.seg > a {
+  border-radius: 0.45rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg > [aria-checked="true"],
+.seg > [aria-pressed="true"],
+.seg > [aria-current] {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+/* Black chart tooltip. */
+.tip {
+  background: #111214;
+  color: #fff;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+/* The sidebar promo card: navy to blue to peach, softly blurred. */
+.promo {
+  background:
+    radial-gradient(120% 90% at 10% 100%, #f39a3d 0%, rgba(243, 154, 61, 0) 55%),
+    radial-gradient(90% 70% at 100% 70%, #e9c9a0 0%, rgba(233, 201, 160, 0) 60%),
+    linear-gradient(170deg, #071a3f 0%, #0e3c86 45%, #2a74c2 70%, #f0a35a 100%);
   border-radius: 0.9rem;
+}
+
+/* Frosted white panels floating over the map. */
+.glass {
+  background: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: 0 12px 32px -16px rgba(16, 24, 40, 0.35);
+  border-radius: 0.8rem;
+}
+.theme-dark .glass {
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
 .maplibregl-ctrl-attrib {
   font-size: 10px;
 }
 .maplibregl-ctrl-group {
-  background: var(--color-panel) !important;
-}
-.theme-dark .maplibregl-ctrl-group {
-  background: color-mix(in srgb, var(--color-panel) 80%, transparent) !important;
-  border: 1px solid var(--color-line);
-  backdrop-filter: blur(12px);
-  border-radius: 0.6rem;
-}
-.theme-dark .maplibregl-ctrl-group button + button {
-  border-top-color: var(--color-line);
-}
-.theme-dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1);
-}
-/* Keep the map's own controls clear of the floating panels. */
-.theme-dark .maplibregl-ctrl-top-right {
-  top: 3.75rem;
-}
-.theme-dark .maplibregl-ctrl-bottom-left,
-.theme-dark .maplibregl-ctrl-bottom-right {
-  bottom: 6rem;
-}
-@media (min-width: 768px) {
-  .theme-dark .maplibregl-ctrl-top-right {
-    top: 0.25rem;
-  }
-  .theme-dark .maplibregl-ctrl-bottom-left {
-    left: 19.5rem;
-    bottom: 6.75rem;
-  }
-  .theme-dark .maplibregl-ctrl-bottom-right {
-    bottom: 6.75rem;
-  }
-}
-.theme-dark .maplibregl-ctrl-attrib {
-  background: color-mix(in srgb, var(--color-panel) 75%, transparent) !important;
-  color: var(--color-muted);
-}
-.theme-dark .maplibregl-ctrl-attrib a {
-  color: var(--color-ink);
-}
-.theme-dark .maplibregl-ctrl-scale {
-  background: color-mix(in srgb, var(--color-panel) 70%, transparent);
-  color: var(--color-ink);
-  border-color: var(--color-muted);
+  border-radius: 0.6rem !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12) !important;
 }
 
 @keyframes pulse-ring {
@@ -260,6 +280,22 @@ body {
   transform: scale(0);
   opacity: 0;
 }
+.anim-grow-y {
+  transform-origin: bottom;
+  transition: transform 0.9s var(--ease-out) var(--d, 0ms);
+}
+.reveal:not(.in) .anim-grow-y {
+  transform: scaleY(0);
+}
+.anim-donut {
+  transition:
+    stroke-dasharray 1.2s var(--ease-out) var(--d, 0ms),
+    stroke-width 0.2s ease;
+}
+.reveal:not(.in) .anim-donut {
+  stroke-dasharray: 0 999;
+}
+
 /* Table rows fade in one after another when they mount. */
 @keyframes row-in {
   from {
@@ -276,46 +312,6 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
-/* Hex hero: cells pop in as a ripple from the hottest cell; a ring pulses over it. */
-@keyframes hex-in {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.hex {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hex-in 0.9s var(--ease-out) both;
-  animation-delay: var(--d, 0ms);
-  transition: filter 0.3s ease;
-}
-.hex:hover {
-  filter: brightness(1.15) drop-shadow(0 0 4px rgba(101, 68, 224, 0.5));
-}
-@keyframes ring {
-  0% {
-    r: 4;
-    opacity: 0.9;
-    stroke-width: 3;
-  }
-  100% {
-    r: 60;
-    opacity: 0;
-    stroke-width: 0.5;
-  }
-}
-.hex-ring {
-  animation: ring 2.6s ease-out infinite;
-  animation-delay: var(--d, 0ms);
-}
 @keyframes glow-pulse {
   0%,
   100% {
@@ -379,7 +375,6 @@ body {
   .enter,
   .tilt-in,
   .row-in,
-  .hex,
   .callout-in {
     animation: none !important;
     transition: none !important;
@@ -391,6 +386,7 @@ body {
     left: var(--to);
   }
   .reveal:not(.in) .anim-bar,
+  .reveal:not(.in) .anim-grow-y,
   .reveal:not(.in) .anim-pop {
     transform: none;
     opacity: 1;
@@ -400,11 +396,12 @@ body {
   }
   .anim-dot,
   .anim-bar,
+  .anim-grow-y,
+  .anim-donut,
   .anim-line,
   .anim-pop {
     transition: none !important;
   }
-  .hex-ring,
   .glow-pulse,
   .float-y,
   .pin::after {

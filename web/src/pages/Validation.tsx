@@ -43,7 +43,7 @@ export default function Validation({ index }: { index: Index }) {
 
   if (error || !m4 || !mc)
     return (
-      <section id="validation" aria-labelledby="validation-title" className="mx-auto min-h-[60vh] max-w-6xl scroll-mt-20 space-y-6 px-6 py-16">
+      <section id="validation" aria-labelledby="validation-title" className="min-h-[60vh] scroll-mt-4 space-y-6 border-t border-line px-5 py-10 md:px-8">
         <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
         {error ? <p role="alert" className="text-danger">{t("explorer.error")} {error}</p> : <p className="text-muted">{t("explorer.loading")}</p>}
       </section>
@@ -54,7 +54,7 @@ export default function Validation({ index }: { index: Index }) {
   const share = fmtPct(m4.prioritization.share_of_cells, lang);
 
   return (
-    <section id="validation" aria-labelledby="validation-title" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 px-6 py-16">
+    <section id="validation" aria-labelledby="validation-title" className="scroll-mt-4 space-y-10 border-t border-line px-5 py-10 md:px-8">
       <SectionHeader id="validation-title" kicker={t("sec.validation")} title={t("val.title")} intro={t("val.intro")} />
 
       <Section title={t("val.card")}>

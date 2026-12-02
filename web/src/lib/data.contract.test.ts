@@ -42,6 +42,7 @@ describe.each(index.cities.map((c) => [c.id, c] as const))("city %s", (id, city)
   });
   it("cells pass the contract and match the index counts", () => {
     const cells = checkCells(read(`${id}/cells.geojson`));
+    expect(city.n_destroyed + city.n_damaged + city.n_possibly_damaged).toBe(city.n_graded_buildings);
     expect(cells.features.length).toBe(city.n_cells);
     expect(cells.features.filter((f) => f.properties.labelled).length).toBe(city.n_labelled);
     const scored = cells.features.filter((f) => f.properties.p_loco_lgbm !== null).length;

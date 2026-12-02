@@ -495,6 +495,8 @@ def export_index() -> None:
             layers += ["uncertainty", "drivers"]
         if (paths.web / city / "buildings3d.json").exists():
             layers += ["buildings3d"]
+        b3d_path = paths.web / city / "buildings3d.json"
+        b3d = json.loads(b3d_path.read_text())["metadata"] if b3d_path.exists() else None
         loco = multi["labels"]["y_confirmed"]["loco"]["lgbm_all"]["per_city"][city]
         cities.append(
             {
@@ -505,8 +507,15 @@ def export_index() -> None:
                 "n_cells": len(props),
                 "n_labelled": labelled,
                 "n_graded_buildings": graded,
+                "n_destroyed": sum(p["n_destroyed"] or 0 for p in props),
+                "n_damaged": sum(p["n_damaged"] or 0 for p in props),
+                "n_possibly_damaged": sum(p["n_possibly_damaged"] or 0 for p in props),
                 "n_buildings_analysed": sum(p["n_buildings_analysed"] or 0 for p in props),
                 "sdi_median": multi["cities"][city]["sdi_median"],
+                "n_buildings3d": b3d["n_buildings"] if b3d else 0,
+                "n_buildings3d_height_known": (
+                    b3d["height_sources"]["measured"] + b3d["height_sources"]["floors"] if b3d else 0
+                ),
                 "loco_auc_confirmed": loco["auc"],
                 "layers": layers,
             }

@@ -6,7 +6,7 @@ import type { BuildingProps } from "../lib/buildings";
 import { dataUrl } from "../lib/data";
 import { CELL_LAYERS, centroid, type ExplorerState } from "../lib/explorer";
 import { useI18n } from "../lib/i18n";
-import { loadBasemapStyle } from "../lib/mapStyle";
+import { LIGHT_BASEMAP_URL, loadBasemapStyle } from "../lib/mapStyle";
 
 type ImgKey = "s2_before" | "s2_after" | "s1_change";
 const IMAGE_FILES: Record<ImgKey, string> = {
@@ -34,9 +34,9 @@ function addImageLayers(map: maplibregl.Map, city: string, imagery: ImageryMeta,
   }
 }
 
-const NEUTRAL_BUILDING = "#3b3858";
-const ACCENT = "#a98bff";
-const CONTOUR = "#3fc1d9";
+const NEUTRAL_BUILDING = "#cdd3db";
+const ACCENT = "#0a2b66";
+const CONTOUR = "#d06a12";
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
 /** Space taken by the floating panels, so the camera centres data in the visible area. */
@@ -92,7 +92,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
   // Create the main map once.
   useEffect(() => {
     let cancelled = false;
-    loadBasemapStyle().then((style) => {
+    loadBasemapStyle(LIGHT_BASEMAP_URL).then((style) => {
       if (cancelled || !ref.current) return;
       const map = new maplibregl.Map({
         container: ref.current,
@@ -116,20 +116,20 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
         map.addSource("mmi", { type: "geojson", data: dataUrl("shakemap_mmi.geojson") });
         map.addSource("buildings", { type: "geojson", data: EMPTY });
         // Soft key light from the north-west so extruded walls read as volumes.
-        map.setLight({ anchor: "map", color: "#ffffff", intensity: 0.35, position: [1.3, 300, 35] });
+        map.setLight({ anchor: "map", color: "#ffffff", intensity: 0.45, position: [1.3, 300, 35] });
 
         map.addLayer({ id: "cells-fill", type: "fill", source: "cells", paint: { "fill-color": NO_DATA, "fill-opacity": 0.7 } });
         map.addLayer({
           id: "cells-line", type: "line", source: "cells", filter: ["==", ["get", "labelled"], true],
-          paint: { "line-color": "#77729c", "line-width": 0.6, "line-opacity": 0.7 },
+          paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.9 },
         });
         map.addLayer({
           id: "cells-line-unlabelled", type: "line", source: "cells", filter: ["==", ["get", "labelled"], false],
-          paint: { "line-color": "#77729c", "line-width": 0.6, "line-opacity": 0.5, "line-dasharray": [2, 2] },
+          paint: { "line-color": "#8a909a", "line-width": 0.6, "line-opacity": 0.6, "line-dasharray": [2, 2] },
         });
         map.addLayer({
           id: "analysed", type: "line", source: "analysed",
-          paint: { "line-color": "#e6ebf5", "line-width": 1.5, "line-dasharray": [3, 2] },
+          paint: { "line-color": "#111214", "line-width": 1.3, "line-dasharray": [3, 2], "line-opacity": 0.75 },
         });
         map.addLayer({
           id: "microsoft_area", type: "line", source: "microsoft_area",
@@ -139,7 +139,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
         map.addLayer({
           id: "mmi-label", type: "symbol", source: "mmi",
           layout: { "symbol-placement": "line", "text-field": ["concat", "MMI ", ["get", "mmi"]], "text-size": 11, "text-font": ["Noto Sans Regular"] },
-          paint: { "text-color": CONTOUR, "text-halo-color": "#07060d", "text-halo-width": 1.5 },
+          paint: { "text-color": CONTOUR, "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
         });
         // 3D: Overture footprints extruded to their height, coloured like the cell they sit in.
         map.addLayer({
@@ -157,7 +157,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
         map.addLayer({
           id: "cells-selected-3d", type: "fill-extrusion", source: "cells", filter: ["==", ["get", "h3"], ""],
           layout: { visibility: "none" },
-          paint: { "fill-extrusion-color": ACCENT, "fill-extrusion-height": 140, "fill-extrusion-opacity": 0.16 },
+          paint: { "fill-extrusion-color": "#1b5fa6", "fill-extrusion-height": 140, "fill-extrusion-opacity": 0.14 },
         });
         map.addLayer({
           id: "microsoft", type: "circle", source: "microsoft",
@@ -319,7 +319,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
     let top: maplibregl.Map | null = null;
     let cancelled = false;
     const sync = () => top?.jumpTo({ center: main.getCenter(), zoom: main.getZoom(), bearing: main.getBearing(), pitch: main.getPitch() });
-    loadBasemapStyle().then((style) => {
+    loadBasemapStyle(LIGHT_BASEMAP_URL).then((style) => {
       if (cancelled || !topRef.current) return;
       top = new maplibregl.Map({ container: topRef.current, style, interactive: false, attributionControl: false, center: main.getCenter(), zoom: main.getZoom() });
       top.on("load", () => {
@@ -327,7 +327,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
         setVisible(top!, "img-s2_after", true);
         top!.addSource("analysed", { type: "geojson", data: dataUrl(`${city.id}/analysed.geojson`) });
         if (state.overlays.includes("analysed"))
-          top!.addLayer({ id: "analysed", type: "line", source: "analysed", paint: { "line-color": "#e6ebf5", "line-width": 1.5, "line-dasharray": [3, 2] } });
+          top!.addLayer({ id: "analysed", type: "line", source: "analysed", paint: { "line-color": "#111214", "line-width": 1.3, "line-dasharray": [3, 2] } });
       });
       topMapRef.current = top;
       main.on("move", sync);
@@ -384,7 +384,7 @@ export function ExplorerMap({ city, cells, imagery, state, swipe, onSelect, buil
             style={{ clipPath: `inset(0 0 0 ${swipe}%)` }}
             aria-hidden
           />
-          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent shadow-[0_0_12px_2px_rgba(169,139,255,0.7)]" style={{ left: `${swipe}%` }} aria-hidden />
+          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent shadow-[0_0_8px_1px_rgba(27,95,166,0.6)]" style={{ left: `${swipe}%` }} aria-hidden />
           <span className="pointer-events-none absolute top-2 rounded bg-panel/90 px-2 py-0.5 text-xs" style={{ left: `calc(${swipe}% - 4.5rem)` }}>
             {t("explorer.swipe.before")}
           </span>

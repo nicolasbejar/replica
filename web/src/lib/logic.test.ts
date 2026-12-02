@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CIVIDIS, NO_DATA, PLASMA, VIRIDIS, colorAt, fillExpression, luminance } from "./colors";
+import { BLUES, CIVIDIS, NO_DATA, PLASMA, VIRIDIS, colorAt, fillExpression, luminance } from "./colors";
 import type { CellProps, Feature, Index, Polygon } from "./data";
 import { CELL_LAYERS, DEFAULT_OVERLAYS, cellSources, centroid, orderByScore, parseState, step, toParams } from "./explorer";
 import { fmt, fmtInterval, fmtProb, mmiRoman, rankOf } from "./format";
@@ -7,7 +7,7 @@ import { DICTS, translate } from "./i18n";
 import { parseHash, toHash } from "./router";
 
 describe("colour scales", () => {
-  it.each([["cividis", CIVIDIS], ["viridis", VIRIDIS], ["plasma", PLASMA]])("%s gets brighter monotonically", (_, pal) => {
+  it.each([["cividis", CIVIDIS], ["viridis", VIRIDIS], ["plasma", PLASMA], ["blues (reversed)", [...BLUES].reverse()]])("%s gets brighter monotonically", (_, pal) => {
     const lum = pal.map(luminance);
     for (let i = 1; i < lum.length; i++) expect(lum[i]!).toBeGreaterThan(lum[i - 1]!);
   });
@@ -123,7 +123,7 @@ describe("explorer logic", () => {
   it("every cell layer has a fixed domain and a colour-blind-safe palette", () => {
     for (const l of CELL_LAYERS) {
       expect(l.scale.domain[1]).toBeGreaterThan(l.scale.domain[0]);
-      expect([PLASMA, VIRIDIS]).toContain(l.scale.palette);
+      expect([BLUES, CIVIDIS]).toContain(l.scale.palette);
     }
   });
 });

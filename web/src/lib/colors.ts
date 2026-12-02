@@ -2,24 +2,30 @@
 // the common forms of colour-vision deficiency. Stops are sampled from the matplotlib tables.
 
 export const CIVIDIS = ["#00204d", "#213d6b", "#555b6c", "#7b7a77", "#a59c74", "#d3c064", "#ffe945"];
-// Plasma (matplotlib), truncated before its pale yellow end so the top stays visible on light
-// cards. Used for model outputs (score, probability, expected count); inputs use viridis.
+// Plasma (matplotlib), truncated before its pale yellow end. Kept for reference/tests.
 export const PLASMA = ["#0d0887", "#4c02a1", "#7e03a8", "#a82296", "#cc4778", "#e16462", "#f2844b", "#fca636"];
+// ColorBrewer Blues (light to navy), the reference dashboard's scale. Single-hue sequential
+// palettes are colour-blind safe; used for model outputs (score, probability, expected count).
+// Inputs (shaking, deprivation, radar) use cividis so the two kinds are never confused.
+export const BLUES = ["#eef5fb", "#d6eaf6", "#b3d3ec", "#84b8de", "#5598cc", "#2f78b8", "#1b5fa6", "#0f4487", "#0a2b66"];
 export const VIRIDIS = ["#440154", "#443983", "#31688e", "#21918c", "#35b779", "#90d743", "#fde725"];
-export const NO_DATA = "#3a4152";
+export const NO_DATA = "#d4d7dc";
 
 // Categorical colours for point layers, adapted from Okabe–Ito and checked with the dataviz
 // validator against the dark surface (#0b1020): lightness band, chroma, CVD ΔE ≥ 8 (worst
 // tritan 8.6), normal-vision ΔE ≥ 15, contrast ≥ 3:1. The yellow and blue are darker than the
 // Okabe–Ito originals so they do not vanish against the bright end of cividis. Grades are also
 // encoded by point size, and Microsoft points are hollow rings, so colour is never the only cue.
+// On the light map the grades are warm tones against blue cells (blue/orange is the safest
+// contrast under every common colour-vision deficiency) and step down in lightness:
+// dark red-orange, orange, taupe. Size encodes grade as well, so colour is never the only cue.
 export const GRADE_COLORS = {
-  Destroyed: "#d55e00",
-  Damaged: "#cc79a7",
-  "Possibly damaged": "#9c8a1a",
+  Destroyed: "#b83a0e",
+  Damaged: "#f0952e",
+  "Possibly damaged": "#8a7a66",
 } as const;
 export const GRADE_RADIUS = { Destroyed: 6, Damaged: 5, "Possibly damaged": 4 } as const;
-export const MICROSOFT_COLOR = "#3d8fd1";
+export const MICROSOFT_COLOR = "#111214";
 
 export interface Scale {
   palette: string[];
@@ -72,8 +78,8 @@ export function fillExpression(prop: string, scale: Scale): unknown[] {
 // Conformal state is ordinal (no damage < uncertain < damage), so it uses a diverging scheme:
 // two poles validated against the dark surface plus a neutral grey midpoint for "uncertain".
 export const CONFORMAL_COLORS = {
-  no_damage: "#3d8fd1",
-  uncertain: "#6b7280",
-  damage: "#b8860b",
+  no_damage: "#1b5fa6",
+  uncertain: "#b7bcc5",
+  damage: "#e8801f",
   empty: NO_DATA,
 } as const;
