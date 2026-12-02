@@ -3,8 +3,8 @@ message: "If you use Réplica, please cite it as below. Research prototype, not 
 title: "Réplica: uncertainty-aware earthquake damage prioritization for the August 2026 Colombia earthquake"
 type: software
 authors:
-  - given-names: "Nicolás"
-    family-names: "Béjar"
+  - given-names: "Nicolas"
+    family-names: "Bejar"
 repository-code: "https://github.com/nicolasbejar/replica"
 license: MIT
 keywords:

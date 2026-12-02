@@ -3,7 +3,7 @@ name = "replica-pipeline"
 version = "0.1.0"
 description = "Réplica pipeline: uncertainty-aware earthquake damage prioritization (research prototype, not for operational use)"
 readme = "README.md"
-authors = [{ name = "Nicolás Béjar" }]
+authors = [{ name = "Nicolas Bejar" }]
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
