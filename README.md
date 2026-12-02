@@ -1,6 +1,9 @@
 # Réplica
 
 [![CI](https://github.com/nicolasbejar/replica/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasbejar/replica/actions/workflows/ci.yml)
+[![Deploy site](https://github.com/nicolasbejar/replica/actions/workflows/pages.yml/badge.svg)](https://github.com/nicolasbejar/replica/actions/workflows/pages.yml)
+
+**Live site: https://nicolasbejar.github.io/replica/** (English / Español)
 
 **Uncertainty-aware earthquake damage prioritization for the 10 August 2026 Colombia earthquake.**
 
