@@ -85,15 +85,28 @@ def build_raster(city: str) -> Path:
             ).items()
         )
 
-    pre = [i for i in s2_search(str((event - timedelta(days=s2["pre_window_days"])).date()), str(event.date()))
-           if i.datetime < event]
-    post = [i for i in s2_search(str(event.date()), str((event + timedelta(days=s2["post_window_days"])).date()))
-            if i.datetime > event]
+    pre = [
+        i
+        for i in s2_search(str((event - timedelta(days=s2["pre_window_days"])).date()), str(event.date()))
+        if i.datetime < event
+    ]
+    post = [
+        i
+        for i in s2_search(str(event.date()), str((event + timedelta(days=s2["post_window_days"])).date()))
+        if i.datetime > event
+    ]
 
     def s2_load(items: list):  # noqa: ANN202
-        return odc.stac.load(items, bands=[*BANDS, "SCL"], bbox=bbox, crs=crs, resolution=s2["resolution_m"],
-                             groupby="solar_day", chunks={"x": 2048, "y": 2048},
-                             resampling={"SCL": "nearest", "*": "bilinear"}).compute()
+        return odc.stac.load(
+            items,
+            bands=[*BANDS, "SCL"],
+            bbox=bbox,
+            crs=crs,
+            resolution=s2["resolution_m"],
+            groupby="solar_day",
+            chunks={"x": 2048, "y": 2048},
+            resampling={"SCL": "nearest", "*": "bilinear"},
+        ).compute()
 
     pre_c, pre_clear = clear_composite(s2_load(pre), s2["clear_scl"])
     post_c, post_clear = clear_composite(s2_load(post), s2["clear_scl"])
@@ -105,15 +118,20 @@ def build_raster(city: str) -> Path:
     d_bright = bright(post_c) - bright(pre_c)
 
     # ---- Sentinel-1: same orbits and scene selection as sar.py, log-ratio per orbit, then mean.
-    s1_items = list(cat.search(
-        collections=[s1["collection"]], bbox=bbox,
-        datetime=f"{(event - timedelta(days=s1['pre_window_days'])).date()}/"
-                 f"{(event + timedelta(days=s1['post_window_days'])).date()}").items())
+    s1_items = list(
+        cat.search(
+            collections=[s1["collection"]],
+            bbox=bbox,
+            datetime=f"{(event - timedelta(days=s1['pre_window_days'])).date()}/"
+            f"{(event + timedelta(days=s1['post_window_days'])).date()}",
+        ).items()
+    )
     lrs: dict[str, list[np.ndarray]] = {p: [] for p in POLS}
     prov_s1 = []
     for orbit in s1["orbits"]:
-        oi = [i for i in s1_items
-              if i.properties.get("sat:relative_orbit") == orbit and all(p in i.assets for p in POLS)]
+        oi = [
+            i for i in s1_items if i.properties.get("sat:relative_orbit") == orbit and all(p in i.assets for p in POLS)
+        ]
         p_pre, p_post = select_scenes(oi, event, s1["n_pre"], s1["n_post"])
         if len(p_pre) < 2 or not p_post:
             continue
@@ -121,8 +139,11 @@ def build_raster(city: str) -> Path:
         a = _load(p_pre, bbox, crs, s1["resolution_m"]).interp(x=xs, y=ys, method="nearest")
         b = _load(p_post, bbox, crs, s1["resolution_m"]).interp(x=xs, y=ys, method="nearest")
         for pol in POLS:
-            lrs[pol].append(log_ratio_db(a[pol].where(a[pol] > 0).median("time").values,
-                                         b[pol].where(b[pol] > 0).median("time").values))
+            lrs[pol].append(
+                log_ratio_db(
+                    a[pol].where(a[pol] > 0).median("time").values, b[pol].where(b[pol] > 0).median("time").values
+                )
+            )
         prov_s1.append({"orbit": orbit, "pre_ids": [i.id for i in p_pre], "post_ids": [i.id for i in p_post]})
     with np.errstate(all="ignore"):
         vv = np.nanmean(np.stack(lrs["vv"]), axis=0) if lrs["vv"] else np.full(d_bright.shape, np.nan)
@@ -130,16 +151,26 @@ def build_raster(city: str) -> Path:
 
     post_ok = post_clear.values > 0
     both_ok = post_ok & (pre_clear.values > 0)
-    arr = np.stack([
-        np.where(post_ok, post_c["B04"].values, np.nan),
-        np.where(post_ok, post_c["B03"].values, np.nan),
-        np.where(post_ok, post_c["B02"].values, np.nan),
-        vv, vh,
-        np.where(both_ok, d_bright, np.nan),
-    ]).astype("float16")
+    arr = np.stack(
+        [
+            np.where(post_ok, post_c["B04"].values, np.nan),
+            np.where(post_ok, post_c["B03"].values, np.nan),
+            np.where(post_ok, post_c["B02"].values, np.nan),
+            vv,
+            vh,
+            np.where(both_ok, d_bright, np.nan),
+        ]
+    ).astype("float16")
     np.savez_compressed(out, arr=arr, x=xs, y=ys)
-    prov = {"city": city, "bbox": bbox, "s2_pre": sorted(i.id for i in pre), "s2_post": sorted(i.id for i in post),
-            "s1": prov_s1, "channels": CHANNELS, "crs": crs}
+    prov = {
+        "city": city,
+        "bbox": bbox,
+        "s2_pre": sorted(i.id for i in pre),
+        "s2_post": sorted(i.id for i in post),
+        "s1": prov_s1,
+        "channels": CHANNELS,
+        "crs": crs,
+    }
     (chips_dir() / f"{city}_raster_provenance.json").write_text(json.dumps(prov, indent=2))
     log.info("%s raster %s, %d/%d S2 scenes, %d S1 orbits", city, arr.shape, len(pre), len(post), len(prov_s1))
     return out
@@ -195,7 +226,7 @@ def extract_chips(city: str, cells: pd.DataFrame) -> np.ndarray:
         r0, c0 = ri - half, ci - half
         if r0 < 0 or c0 < 0 or r0 + CHIP_PX > arr.shape[1] or c0 + CHIP_PX > arr.shape[2]:
             continue
-        out[k] = arr[:, r0:r0 + CHIP_PX, c0:c0 + CHIP_PX]
+        out[k] = arr[:, r0 : r0 + CHIP_PX, c0 : c0 + CHIP_PX]
     return out
 
 
@@ -208,8 +239,12 @@ def build_all() -> Path:
         keep = ~np.all(np.isnan(c.astype("float32")).reshape(len(c), -1), axis=1)
         frames.append(cells[keep])
         chips.append(c[keep])
-        log.info("%s: %d region cells with chips (%d with Microsoft target)", city, int(keep.sum()),
-                 int(cells.loc[keep, "ms_target"].notna().sum()))
+        log.info(
+            "%s: %d region cells with chips (%d with Microsoft target)",
+            city,
+            int(keep.sum()),
+            int(cells.loc[keep, "ms_target"].notna().sum()),
+        )
     table = pd.concat(frames, ignore_index=True)
     X = np.concatenate(chips)
     d = chips_dir()
@@ -221,7 +256,7 @@ def build_all() -> Path:
         "channels": CHANNELS,
         "buffer_deg": BUFFER_DEG,
         "chips_sha256": hashlib.sha256(X.tobytes()).hexdigest(),
-        "cells_sha256": hashlib.sha256(pd.util.hash_pandas_object(table, index=False).values.tobytes()).hexdigest(),
+        "cells_sha256": hashlib.sha256(pd.util.hash_pandas_object(table, index=False).to_numpy().tobytes()).hexdigest(),
     }
     (d / "chips_manifest.json").write_text(json.dumps(manifest, indent=2))
     return d / "chips.npy"

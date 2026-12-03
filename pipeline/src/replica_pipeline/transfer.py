@@ -111,7 +111,7 @@ def load_region() -> tuple[pd.DataFrame, np.ndarray, dict[str, str]]:
 
 def data_versions(L: pd.DataFrame, versions: dict[str, str]) -> dict[str, str]:
     cols = ["h3", "y_confirmed", "y_any", *B0]
-    return {**versions, "labelled": sha(pd.util.hash_pandas_object(L[cols], index=False).values.tobytes())}
+    return {**versions, "labelled": sha(pd.util.hash_pandas_object(L[cols], index=False).to_numpy().tobytes())}
 
 
 def preprocess(chips: np.ndarray) -> np.ndarray:
@@ -189,7 +189,7 @@ def finetune(X: np.ndarray, target: np.ndarray, kind: str, seed: int):  # noqa: 
     if kind == "mmi":
         mu, sd = float(target.mean()), float(target.std())
         y = (target - mu) / sd
-        loss_fn = torch.nn.MSELoss()
+        loss_fn: torch.nn.Module = torch.nn.MSELoss()
     else:
         mu, sd = 0.0, 1.0
         y = target
@@ -286,19 +286,44 @@ def stage_pretrain() -> None:
                     if te.sum() > 5:
                         pred = predict_head(net, X[te])
                         pred = pred * sd + mu if kind == "mmi" else 1 / (1 + np.exp(-pred))
-                        np.save(out / f"{kind}_{scheme}_{fold}_s{seed}_holdout.npy",
-                                np.stack([np.flatnonzero(te).astype("float64"), pred]))
+                        np.save(
+                            out / f"{kind}_{scheme}_{fold}_s{seed}_holdout.npy",
+                            np.stack([np.flatnonzero(te).astype("float64"), pred]),
+                        )
                         from scipy.stats import spearmanr
 
                         truth = cells.loc[te, col].to_numpy()
-                        hold = {"n_holdout": int(te.sum()), "spearman": float(spearmanr(truth, pred).statistic),
-                                "mse": float(np.mean((truth - pred) ** 2))}
-                    log_run({"stage": "pretrain", "proxy": kind, "scheme": scheme, "fold": fold, "seed": seed,
-                             "n_train_chips": int(tr.sum()), "epochs": EPOCHS, "lr": LR, "batch": BATCH,
-                             "train_loss_by_epoch": losses, "target_mean": mu, "target_sd": sd,
-                             "seconds": round(time.time() - t0, 1), "data": dv, **hold})
-                    log.info("%s done in %.0fs, losses %s, holdout %s", f.name, time.time() - t0,
-                             [round(x, 3) for x in losses], hold)
+                        hold = {
+                            "n_holdout": int(te.sum()),
+                            "spearman": float(spearmanr(truth, pred).statistic),
+                            "mse": float(np.mean((truth - pred) ** 2)),
+                        }
+                    log_run(
+                        {
+                            "stage": "pretrain",
+                            "proxy": kind,
+                            "scheme": scheme,
+                            "fold": fold,
+                            "seed": seed,
+                            "n_train_chips": int(tr.sum()),
+                            "epochs": EPOCHS,
+                            "lr": LR,
+                            "batch": BATCH,
+                            "train_loss_by_epoch": losses,
+                            "target_mean": mu,
+                            "target_sd": sd,
+                            "seconds": round(time.time() - t0, 1),
+                            "data": dv,
+                            **hold,
+                        }
+                    )
+                    log.info(
+                        "%s done in %.0fs, losses %s, holdout %s",
+                        f.name,
+                        time.time() - t0,
+                        [round(x, 3) for x in losses],
+                        hold,
+                    )
 
 
 # ----------------------------------------------------------------------------------------------
@@ -333,9 +358,18 @@ def subsets(L: pd.DataFrame) -> pd.DataFrame:
                     for seed in SEEDS[scheme]:
                         rng = np.random.default_rng([seed, int(frac * 1000), LABELS.index(label)])
                         idx = train[draw_subset(y, frac, rng)]
-                        rows.append({"label": label, "scheme": scheme, "fold": str(fold), "frac": frac,
-                                     "seed": seed, "rows": idx.tolist(), "n": len(idx),
-                                     "n_pos": int(L[label].to_numpy()[idx].sum())})
+                        rows.append(
+                            {
+                                "label": label,
+                                "scheme": scheme,
+                                "fold": str(fold),
+                                "frac": frac,
+                                "seed": seed,
+                                "rows": idx.tolist(),
+                                "n": len(idx),
+                                "n_pos": int(L[label].to_numpy()[idx].sum()),
+                            }
+                        )
     df = pd.DataFrame(rows)
     df.to_parquet(f)
     return df
@@ -354,8 +388,13 @@ def make_clf(clf: str, tab: list[str], emb: list[str], seed: int) -> Any:
         return lgbm(seed)
     parts = []
     if tab:
-        parts.append(("tab", make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.asinh),
-                                           StandardScaler()), tab))
+        parts.append(
+            (
+                "tab",
+                make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.asinh), StandardScaler()),
+                tab,
+            )
+        )
     if emb:
         parts.append(("emb", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), emb))
     return make_pipeline(ColumnTransformer(parts), LogisticRegression(C=1.0, max_iter=5000))
@@ -386,8 +425,13 @@ def stage_curves() -> None:
                     preds = {(c, k): np.full(len(L), np.nan) for c in CONDITIONS for k in CLASSIFIERS}
                     for fold in folds_of(L, scheme):
                         te = test_mask(L, scheme, fold)
-                        sub = S[(S.label == label) & (S.scheme == scheme) & (S.fold == str(fold))
-                                & (S.frac == frac) & (S.seed == seed)].iloc[0]
+                        sub = S[
+                            (S.label == label)
+                            & (S.scheme == scheme)
+                            & (S.fold == str(fold))
+                            & (S.frac == frac)
+                            & (S.seed == seed)
+                        ].iloc[0]
                         tr = np.asarray(sub["rows"])
                         for cond, (tab, src) in CONDITIONS.items():
                             X = L[tab].copy() if tab else pd.DataFrame(index=L.index)
@@ -400,14 +444,34 @@ def stage_curves() -> None:
                                 m = make_clf(clf, tab, emb, seed).fit(X.iloc[tr], y_all[tr])
                                 preds[(cond, clf)][te] = m.predict_proba(X[te])[:, 1]
                     for (cond, clf), p in preds.items():
-                        rows.append({"label": label, "scheme": scheme, "seed": seed, "frac": frac,
-                                     "condition": cond, "classifier": clf, "p": p.astype("float32")})
+                        rows.append(
+                            {
+                                "label": label,
+                                "scheme": scheme,
+                                "seed": seed,
+                                "frac": frac,
+                                "condition": cond,
+                                "classifier": clf,
+                                "p": p.astype("float32"),
+                            }
+                        )
                         pm = point_metrics(L, y_all, p)
-                        log_run({"stage": "downstream", "label": label, "scheme": scheme, "seed": seed,
-                                 "frac": frac, "condition": cond, "classifier": clf,
-                                 "n_train_per_fold": S[(S.label == label) & (S.scheme == scheme) & (S.frac == frac)
-                                                       & (S.seed == seed)]["n"].tolist(),
-                                 "data": dv, **pm})
+                        log_run(
+                            {
+                                "stage": "downstream",
+                                "label": label,
+                                "scheme": scheme,
+                                "seed": seed,
+                                "frac": frac,
+                                "condition": cond,
+                                "classifier": clf,
+                                "n_train_per_fold": S[
+                                    (S.label == label) & (S.scheme == scheme) & (S.frac == frac) & (S.seed == seed)
+                                ]["n"].tolist(),
+                                "data": dv,
+                                **pm,
+                            }
+                        )
                     log.info("%s %s seed %d frac %.2f done", label, scheme, seed, frac)
     pd.DataFrame(rows).to_parquet(out)
 
@@ -468,15 +532,16 @@ def boot_indices(L: pd.DataFrame, n_boot: int, seed: int = 2026) -> list[np.ndar
     by_city = []
     for c in sorted(L["city"].unique()):
         sub = L[L["city"] == c]
-        blocks = {b: np.flatnonzero((L["city"] == c).to_numpy() & (L["block"] == b).to_numpy())
-                  for b in sub["block"].unique()}
+        blocks = {
+            b: np.flatnonzero((L["city"] == c).to_numpy() & (L["block"] == b).to_numpy()) for b in sub["block"].unique()
+        }
         by_city.append(list(blocks.values()))
     reps = []
     for _ in range(n_boot):
-        parts = []
-        for blocks in by_city:
-            pick = rng.integers(len(blocks), size=len(blocks))
-            parts.extend(blocks[i] for i in pick)
+        parts: list[np.ndarray] = []
+        for city_blocks in by_city:
+            pick = rng.integers(len(city_blocks), size=len(city_blocks))
+            parts.extend(city_blocks[i] for i in pick)
         reps.append(np.concatenate(parts))
     return reps
 
@@ -491,12 +556,16 @@ def rep_metrics(y: np.ndarray, city: np.ndarray, P: np.ndarray, idx: np.ndarray)
     for p in P:
         pp = p[idx]
         per = {c: ap(yy[cc == c], pp[cc == c]) for c in np.unique(cc)}
-        out.append([
-            np.nanmean(list(per.values())),
-            np.nanmean([per[c] for c in POOR if c in per]),
-            np.nanmean([per[c] for c in RICH if c in per]),
-            f1_at(yy, pp), float(np.mean((pp - yy) ** 2)), ece(yy, pp),
-        ])
+        out.append(
+            [
+                np.nanmean(list(per.values())),
+                np.nanmean([per[c] for c in POOR if c in per]),
+                np.nanmean([per[c] for c in RICH if c in per]),
+                f1_at(yy, pp),
+                float(np.mean((pp - yy) ** 2)),
+                ece(yy, pp),
+            ]
+        )
     return np.nanmean(np.array(out), axis=0)
 
 
@@ -520,18 +589,34 @@ def stage_report() -> None:
         boots[(label, scheme, frac, cond, clf)] = B
         per_city = {c: float(np.mean([ap(y[city == c], p[city == c]) for p in P])) for c in np.unique(city)}
         summary[f"{label}|{scheme}|{frac}|{cond}|{clf}"] = {
-            **{m: {"mean": float(point[i]), "ci95": [float(np.nanpercentile(B[:, i], 2.5)),
-                                                    float(np.nanpercentile(B[:, i], 97.5))],
-                   "seed_sd": float(np.nanstd(seed_vals[:, i], ddof=1)) if len(P) > 1 else 0.0}
-               for i, m in enumerate(METRICS)},
+            **{
+                m: {
+                    "mean": float(point[i]),
+                    "ci95": [float(np.nanpercentile(B[:, i], 2.5)), float(np.nanpercentile(B[:, i], 97.5))],
+                    "seed_sd": float(np.nanstd(seed_vals[:, i], ddof=1)) if len(P) > 1 else 0.0,
+                }
+                for i, m in enumerate(METRICS)
+            },
             "per_city_pr_auc": per_city,
             "n_seeds": len(P),
         }
         log.info("%s %s %.2f %s %s macroAP %.3f", label, scheme, frac, cond, clf, point[0])
     # Paired differences.
     diffs: dict[str, Any] = {}
-    pairs = [("PA", "B1"), ("PB", "B1"), ("B0+PA", "B0"), ("B0+PB", "B0"), ("B0+B1", "B0"), ("B1", "B0"),
-             ("PA", "B0"), ("PB", "B0"), ("Cxy", "B0"), ("B0-noshake", "B0"), ("PA", "Cxy"), ("PB", "Cxy")]
+    pairs = [
+        ("PA", "B1"),
+        ("PB", "B1"),
+        ("B0+PA", "B0"),
+        ("B0+PB", "B0"),
+        ("B0+B1", "B0"),
+        ("B1", "B0"),
+        ("PA", "B0"),
+        ("PB", "B0"),
+        ("Cxy", "B0"),
+        ("B0-noshake", "B0"),
+        ("PA", "Cxy"),
+        ("PB", "Cxy"),
+    ]
     for label in LABELS:
         for scheme in ("loco", "block"):
             for frac in FRACTIONS:
@@ -542,12 +627,21 @@ def stage_report() -> None:
                         pb = summary[f"{label}|{scheme}|{frac}|{b}|{clf}"]
                         D = A - Bb
                         diffs[f"{label}|{scheme}|{frac}|{clf}|{a}-{b}"] = {
-                            m: {"mean": pa[m]["mean"] - pb[m]["mean"],
-                                "ci95": [float(np.nanpercentile(D[:, i], 2.5)), float(np.nanpercentile(D[:, i], 97.5))]}
+                            m: {
+                                "mean": pa[m]["mean"] - pb[m]["mean"],
+                                "ci95": [float(np.nanpercentile(D[:, i], 2.5)), float(np.nanpercentile(D[:, i], 97.5))],
+                            }
                             for i, m in enumerate(METRICS)
                         }
-    out = {"design": "results/transfer_experiment_design.md", "n_boot": N_BOOT, "fractions": FRACTIONS,
-           "seeds": SEEDS, "summary": summary, "differences": diffs, "leakage": leakage(L)}
+    out = {
+        "design": "results/transfer_experiment_design.md",
+        "n_boot": N_BOOT,
+        "fractions": FRACTIONS,
+        "seeds": SEEDS,
+        "summary": summary,
+        "differences": diffs,
+        "leakage": leakage(L),
+    }
     (RESULTS / "summary.json").write_text(json.dumps(out, indent=1))
     plot(summary)
 
@@ -560,11 +654,16 @@ def leakage(L: pd.DataFrame) -> dict[str, Any]:
     mmi = cells["mmi"].to_numpy()
     ok = ~np.isnan(mmi)
     grand = mmi[ok].mean()
-    between = sum(((cells.loc[ok & (cells.city == c).to_numpy(), "mmi"].mean() - grand) ** 2)
-                  * int((ok & (cells.city == c).to_numpy()).sum()) for c in cells.city.unique())
+    between = sum(
+        ((cells.loc[ok & (cells.city == c).to_numpy(), "mmi"].mean() - grand) ** 2)
+        * int((ok & (cells.city == c).to_numpy()).sum())
+        for c in cells.city.unique()
+    )
     eta2 = between / float(((mmi[ok] - grand) ** 2).sum())
-    res: dict[str, Any] = {"mmi_eta2_city": float(eta2), "mmi_sd_within_city": {
-        c: float(cells.loc[cells.city == c, "mmi"].std()) for c in cells.city.unique()}}
+    res: dict[str, Any] = {
+        "mmi_eta2_city": float(eta2),
+        "mmi_sd_within_city": {c: float(cells.loc[cells.city == c, "mmi"].std()) for c in cells.city.unique()},
+    }
     d = tdir() / "emb"
     for kind, col in (("mmi", "mmi"), ("ms", "ms_target")):
         for scheme in ("loco", "block"):
@@ -578,8 +677,14 @@ def leakage(L: pd.DataFrame) -> dict[str, Any]:
                     idx, pred = np.load(f)
                     idx = idx.astype(int)
                     elig = eligible(cells, L, scheme, fold) & cells[col].notna().to_numpy()
-                    xy = LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=7, min_child_samples=10,
-                                       random_state=seed, verbose=-1)
+                    xy = LGBMRegressor(
+                        n_estimators=300,
+                        learning_rate=0.03,
+                        num_leaves=7,
+                        min_child_samples=10,
+                        random_state=seed,
+                        verbose=-1,
+                    )
                     xy.fit(cells.loc[elig, ["lon", "lat"]], cells.loc[elig, col])
                     truth = cells[col].to_numpy()[idx]
                     se_net.append((truth - pred) ** 2)
@@ -606,15 +711,28 @@ def plot(summary: dict[str, Any]) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"B0": "#111214", "B1": "#8a8f98", "PA": "#e8801f", "PB": "#1b5fa6", "Cxy": "#c0352a",
-              "B0+PA": "#e8801f", "B0+PB": "#1b5fa6", "B0+B1": "#8a8f98"}
+    colors = {
+        "B0": "#111214",
+        "B1": "#8a8f98",
+        "PA": "#e8801f",
+        "PB": "#1b5fa6",
+        "Cxy": "#c0352a",
+        "B0+PA": "#e8801f",
+        "B0+PB": "#1b5fa6",
+        "B0+B1": "#8a8f98",
+    }
     L = load_labelled()
     chance = float(L.groupby("city")["y_confirmed"].mean().mean())
     for scheme in ("loco", "block"):
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-        for ax, (title, conds) in zip(axes, [("Image features alone vs baseline", ["B0", "B1", "PA", "PB", "Cxy"]),
-                                             ("Added to the baseline features", ["B0", "B0+B1", "B0+PA", "B0+PB"])],
-                                      strict=True):
+        for ax, (title, conds) in zip(
+            axes,
+            [
+                ("Image features alone vs baseline", ["B0", "B1", "PA", "PB", "Cxy"]),
+                ("Added to the baseline features", ["B0", "B0+B1", "B0+PA", "B0+PB"]),
+            ],
+            strict=True,
+        ):
             for cond in conds:
                 m = [summary[f"y_confirmed|{scheme}|{f}|{cond}|logistic"]["macro_pr_auc"] for f in FRACTIONS]
                 mean = [x["mean"] for x in m]
@@ -634,8 +752,10 @@ def plot(summary: dict[str, Any]) -> None:
             ax.legend(fontsize=8, frameon=False)
         axes[0].set_ylabel("Macro PR-AUC (mean of 5 cities)")
         name = "leave-one-city-out" if scheme == "loco" else "1 km spatial blocks"
-        fig.suptitle(f"Learning curves, {name}, logistic regression, label = Damaged/Destroyed (95% block bootstrap)",
-                     fontsize=10)
+        fig.suptitle(
+            f"Learning curves, {name}, logistic regression, label = Damaged/Destroyed (95% block bootstrap)",
+            fontsize=10,
+        )
         fig.tight_layout()
         fig.savefig(RESULTS / f"learning_curve_{scheme}.png", dpi=150)
         plt.close(fig)
@@ -647,17 +767,32 @@ def stage_export() -> None:
     S, D = d["summary"], d["differences"]
     L = load_labelled()
     conds = ["B0", "B1", "PA", "PB", "Cxy", "B0+PA", "B0+PB"]
-    series = {c: [{"frac": f, **{m: S[f"y_confirmed|loco|{f}|{c}|logistic"][m] for m in ("macro_pr_auc",)}}
-                  for f in FRACTIONS] for c in conds}
-    tests = {f"{p}@{f}": D[f"y_confirmed|loco|{f}|logistic|{p}"]["macro_pr_auc"]
-             for f in (0.05, 0.10) for p in ("PA-B1", "PB-B1", "B0+PA-B0", "B0+PB-B0")}
-    out = {"note": "Research prototype, not for operational use. Generated by replica_pipeline.transfer export.",
-           "label": "y_confirmed", "scheme": "loco", "classifier": "logistic", "metric": "macro_pr_auc",
-           "n_seeds": len(SEEDS["loco"]), "n_boot": d["n_boot"], "fractions": FRACTIONS,
-           "chance": float(L.groupby("city")["y_confirmed"].mean().mean()),
-           "series": series, "tests": tests,
-           "h1_supported": any(v["ci95"][0] > 0 for k, v in tests.items() if k.split("@")[0] in ("PA-B1", "PB-B1")),
-           "h2_supported": any(v["ci95"][0] > 0 for k, v in tests.items() if k.split("@")[0].startswith("B0+"))}
+    series = {
+        c: [
+            {"frac": f, **{m: S[f"y_confirmed|loco|{f}|{c}|logistic"][m] for m in ("macro_pr_auc",)}} for f in FRACTIONS
+        ]
+        for c in conds
+    }
+    tests = {
+        f"{p}@{f}": D[f"y_confirmed|loco|{f}|logistic|{p}"]["macro_pr_auc"]
+        for f in (0.05, 0.10)
+        for p in ("PA-B1", "PB-B1", "B0+PA-B0", "B0+PB-B0")
+    }
+    out = {
+        "note": "Research prototype, not for operational use. Generated by replica_pipeline.transfer export.",
+        "label": "y_confirmed",
+        "scheme": "loco",
+        "classifier": "logistic",
+        "metric": "macro_pr_auc",
+        "n_seeds": len(SEEDS["loco"]),
+        "n_boot": d["n_boot"],
+        "fractions": FRACTIONS,
+        "chance": float(L.groupby("city")["y_confirmed"].mean().mean()),
+        "series": series,
+        "tests": tests,
+        "h1_supported": any(v["ci95"][0] > 0 for k, v in tests.items() if k.split("@")[0] in ("PA-B1", "PB-B1")),
+        "h2_supported": any(v["ci95"][0] > 0 for k, v in tests.items() if k.split("@")[0].startswith("B0+")),
+    }
     dest = get_paths().web / "transfer"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "learning_curve.json").write_text(json.dumps(out, indent=1))
@@ -669,5 +804,10 @@ def stage_plot() -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    {"pretrain": stage_pretrain, "curves": stage_curves, "report": stage_report, "plot": stage_plot,
-     "export": stage_export}[sys.argv[1]]()
+    {
+        "pretrain": stage_pretrain,
+        "curves": stage_curves,
+        "report": stage_report,
+        "plot": stage_plot,
+        "export": stage_export,
+    }[sys.argv[1]]()
