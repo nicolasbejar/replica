@@ -5,6 +5,8 @@ import type { Index, M4Metrics, MetricCI, MulticityMetrics } from "../lib/data";
 import { fetchJson } from "../lib/data";
 import { fmt, fmtPct } from "../lib/format";
 import { useI18n, type Key } from "../lib/i18n";
+import { LearningCurveChart, type LearningCurveData } from "../components/LearningCurve";
+import { REPO_URL } from "../components/Shell";
 
 const AUDIT_METRICS: { key: string; domain: [number, number]; reference?: number }[] = [
   { key: "auc", domain: [0, 1], reference: 0.5 },
@@ -34,7 +36,10 @@ export default function Validation({ index }: { index: Index }) {
   const [m4, setM4] = useState<M4Metrics | null>(null);
   const [mc, setMc] = useState<MulticityMetrics | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lc, setLc] = useState<LearningCurveData | null>(null);
   useEffect(() => {
+    // Optional: the page still renders if this experiment's export is missing.
+    fetchJson<LearningCurveData>("transfer/learning_curve.json").then(setLc).catch(() => setLc(null));
     fetchJson<{ metrics: M4Metrics }>("m4/metrics.json").then((x) => setM4(x.metrics)).catch((e: Error) => setError(e.message));
     fetchJson<{ metrics: MulticityMetrics }>("multicity/metrics.json").then((x) => setMc(x.metrics)).catch((e: Error) => setError(e.message));
   }, []);
@@ -206,6 +211,60 @@ export default function Validation({ index }: { index: Index }) {
           })}
         </p>
       </Section>
+
+      {lc && (
+        <Section title={t("val.lowlabel")} note={t("val.lowlabelNote")}>
+          <figure className="card space-y-4 p-4">
+            <LearningCurveChart
+              data={lc}
+              conditions={["B0", "B1", "PA", "PB", "Cxy"]}
+              names={Object.fromEntries(["B0", "B1", "PA", "PB", "Cxy"].map((c) => [c, t(`val.cond.${c}` as Key)]))}
+              lang={lang}
+              ariaLabel={t("val.lowlabelAria")}
+              xLabel={t("val.lowlabelX")}
+              yLabel={t("val.lowlabelY")}
+              chanceLabel={t("val.lowlabelChance")}
+            />
+            <figcaption className="text-sm text-ink/90">{t("val.lowlabelCaption", { seeds: lc.n_seeds, boot: lc.n_boot })}</figcaption>
+          </figure>
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <caption className="p-2 text-left text-xs text-muted">{t("val.lowlabelRule")}</caption>
+              <thead className="bg-panel-2 text-muted">
+                <tr>
+                  <th className="p-2" scope="col">{t("val.lowlabelTest")}</th>
+                  {[0.05, 0.1].map((f) => (
+                    <th key={f} className="p-2" scope="col">{t("val.lowlabelAt", { pct: fmtPct(f, lang) })}</th>
+                  ))}
+                  <th className="p-2" scope="col">{t("val.lowlabelSupported")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["PA-B1", "PB-B1", "B0+PA-B0", "B0+PB-B0"] as const).map((k) => {
+                  const cells = [0.05, 0.1].map((f) => lc.tests[`${k}@${f}`]);
+                  const ok = cells.some((c) => c && c.ci95[0] > 0);
+                  return (
+                    <tr key={k} className="border-t border-line">
+                      <th className="p-2 font-normal" scope="row">{t(`val.test.${k}` as Key)}</th>
+                      {cells.map((c, i) => (
+                        <td key={i} className="num p-2">
+                          {c ? `${c.mean >= 0 ? "+" : ""}${fmt(c.mean, 3, lang)} [${fmt(c.ci95[0], 3, lang)}, ${fmt(c.ci95[1], 3, lang)}]` : "—"}
+                        </td>
+                      ))}
+                      <td className="p-2">{ok ? t("val.lowlabelYes") : t("val.lowlabelNo")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm">
+            <a className="text-accent underline" href={`${REPO_URL}/blob/main/results/transfer_experiment.md`}>
+              {t("val.lowlabelLink")}
+            </a>
+          </p>
+        </Section>
+      )}
 
       <Section title={t("val.ms")}>
         <p className="text-sm text-ink/90">{t("val.msText")}</p>

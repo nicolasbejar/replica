@@ -55,6 +55,7 @@ intervals. They are copied from the generated tables further down.
 | M3 Web explorer on real outputs (EN/ES, mobile, before/after swipe) | ✅ |
 | M4 Calibration, conformal sets and intervals, fairness audit, prioritization, SHAP | ✅ |
 | M5 Reproducibility check, accessibility audit, deployment to GitHub Pages | ✅ |
+| Low-label transfer experiment after Xie et al. (2016): proxy pretraining did not help (negative result) | ✅ [`results/transfer_experiment.md`](results/transfer_experiment.md) |
 
 ## Findings
 
@@ -266,6 +267,38 @@ Label: any grade. Out-of-city LightGBM, isotonic calibration fitted on the other
 | Shaking: MMI | 0.19 | 0.10 [0.03, 0.19] | 0.41 [0.00, 0.84] | 0.00 [0.00, 0.33] | 0.26 [0.18, 0.50] | 0.15 [0.02, 0.24] |
 | Oracle: true count | 0.85 | 0.78 [0.70, 0.84] | 1.00 [1.00, 1.00] | 1.00 [0.65, 1.00] | 0.73 [0.62, 0.83] | 0.72 [0.54, 0.88] |
 <!-- results-m4:end -->
+
+## Low-label transfer experiment (proxy pretraining)
+
+**Question.** Xie, Jean, Burke, Lobell & Ermon (2016) showed that when target labels are scarce, a
+network can first be trained on an abundant proxy and its features reused with the few real labels.
+Does that work for earthquake damage here?
+
+**Setup.**
+- A ResNet-18 was fine-tuned on 4,902 Sentinel-1/2 image chips, using one of two proxies:
+  - ShakeMap MMI (PA);
+  - Microsoft's predicted damage share (PB).
+- Its features were then used with 5–100% of the Copernicus labels.
+- Evaluation was leave-one-city-out, with 5 seeds and 95% block-bootstrap intervals.
+- The design was preregistered before any training, in
+  [`results/transfer_experiment_design.md`](results/transfer_experiment_design.md).
+
+**Result: negative.** At 5% and 10% of the labels:
+- Neither proxy beat generic ImageNet features. Macro PR-AUC differences were −0.024 to −0.004, and
+  every 95% interval included 0.
+- Neither proxy was distinguishable from cell coordinates alone.
+- Adding proxy features to the current tabular features did not help (−0.029 to −0.001).
+
+The current model's learning curve is flat from 5% to 100% of the labels (macro PR-AUC 0.47 at both
+ends, chance 0.31). The bottleneck is the shift between cities, not the number of labels.
+
+Pretraining on MMI mostly teaches location: city alone explains 87% of the MMI variance, and lon/lat
+predicts held-out MMI better than the network (R² 0.975 against 0.73–0.76).
+
+The full write-up has every setting, the leakage checks, the limitations and a 1,510-run log:
+[`results/transfer_experiment.md`](results/transfer_experiment.md).
+
+<p align="center"><img src="results/transfer/learning_curve_loco.png" alt="Learning curves: proxy-pretrained image features (PA, PB) track ImageNet features and coordinates near chance, below the current tabular features, at every label fraction" width="860"></p>
 
 ## The website (Milestone 3)
 
@@ -481,6 +514,10 @@ Raw downloads go to `data/raw/` (git-ignored) and are recorded with sha256 check
 
 See [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button). Please also
 cite the data providers listed below, in particular Copernicus EMS EMSR916.
+
+The low-label experiment follows: Xie, M., Jean, N., Burke, M., Lobell, D., & Ermon, S. (2016).
+*Transfer Learning from Deep Features for Remote Sensing and Poverty Mapping.* Proceedings of the
+AAAI Conference on Artificial Intelligence, 30(1).
 
 ## Credits and licenses
 

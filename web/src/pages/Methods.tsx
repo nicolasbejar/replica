@@ -9,6 +9,7 @@ export default function Methods({ index }: { index: Index }) {
     [t("methods.unit"), t("methods.unitText")],
     [t("methods.labels"), t("methods.labelsText")],
     [t("methods.validation"), t("methods.validationText")],
+    [t("methods.transfer"), t("methods.transferText")],
   ];
   return (
     <section id="methods" aria-labelledby="methods-title" className="mx-auto max-w-6xl scroll-mt-28 space-y-8 px-6 py-16">
